@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TEACHERFLOW AI — Studio Mengajar</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -23,7 +23,16 @@
   <div id="app"></div>
 
   <script>
-    const SUPABASE_URL = '[https://cfgxpecnrolegqkuhrvr.supabase.co](https://cfgxpecnrolegqkuhrvr.supabase.co)';
+    window.addEventListener('error', (ev) => {
+      const app = document.getElementById('app');
+      if (app && !app.innerHTML.trim()) {
+        app.innerHTML = `<div style="max-width:680px;margin:40px auto;padding:20px;background:#fff;border:1px solid #fecaca;border-radius:12px;font-family:sans-serif;color:#991b1b;">
+          <strong>Runtime Error:</strong> ${String(ev.message || 'Unknown error')} (${ev.lineno || 0}:${ev.colno || 0})
+        </div>`;
+      }
+    });
+
+    const SUPABASE_URL = 'https://cfgxpecnrolegqkuhrvr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_vQVi59xYlzQQPAU-rNpnkg_PjF4Szeg';
     const EDGE_FUNCTION_SLUG = 'rapid-processor';
 
@@ -159,12 +168,10 @@
         .replace(/\son\w+\s*=\s*(['"])[\s\S]*?\1/gi, '')
         .replace(/javascript:/gi, '');
       if (!/<svg[\s\S]*<\/svg>/i.test(cleaned)) return '';
-      return cleaned
-        .replace(/<svg\b([^>]*)>/i, (_, attrs) => {
-          const hasViewBox = /viewBox=/i.test(attrs);
-          const vb = hasViewBox ? '' : ' viewBox="0 0 420 180"';
-          return `<svg${attrs}${vb} style="max-width:100%;width:100%;max-height:220px;height:auto;display:block;margin:8px auto;border:1px solid #cbd5e1;background:#ffffff;">`;
-        });
+      return cleaned.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
+        const vb = /viewBox=/i.test(attrs) ? '' : ' viewBox="0 0 420 180"';
+        return `<svg${attrs}${vb} style="max-width:100%;width:100%;max-height:220px;height:auto;display:block;margin:8px auto;border:1px solid #cbd5e1;background:#ffffff;">`;
+      });
     }
 
     function normalizeDelimiters(md) {
@@ -176,69 +183,32 @@
 
     function formatMathReadable(expr) {
       let s = String(expr || '').trim();
-
       s = s
         .replace(/\\boxed\{([^}]+)\}/g, '[$1]')
         .replace(/\\text(?:rm|bf|it)?\s*\{([^}]+)\}/g, '$1')
         .replace(/\\text\s+/g, ' ')
-        .replace(/\\left|\\right|\\big|\\Big|\\bigg|\\Bigg/g, '')
-        .replace(/\\quad|\\qquad/g, '  ')
-        .replace(/\\,|\\;|\\:|\\!/g, ' ')
+        .replace(/\\(left|right|big|Big|bigg|Bigg)\b/g, '')
+        .replace(/\\q?quad\b/g, '  ')
+        .replace(/\\[,;:!]/g, ' ')
         .replace(/~/g, ' ');
 
-      const map = [
-        [/\\cdot/g, '·'],
-        [/\\times/g, '×'],
-        [/\\div/g, '÷'],
-        [/\\pm/g, '±'],
-        [/\\mp/g, '∓'],
-        [/\\approx/g, '≈'],
-        [/\\neq|\\ne/g, '≠'],
-        [/\\leq|\\le/g, '≤'],
-        [/\\geq|\\ge/g, '≥'],
-        [/\\rightarrow|\\to/g, '→'],
-        [/\\leftarrow/g, '←'],
-        [/\\leftrightarrow/g, '↔'],
-        [/\\Rightarrow/g, '⇒'],
-        [/\\sum/g, '∑'],
-        [/\\prod/g, '∏'],
-        [/\\int/g, '∫'],
-        [/\\infty/g, '∞'],
-        [/\\partial/g, '∂'],
-        [/\\nabla/g, '∇'],
-        [/\\checkmark/g, '✓'],
-        [/\\degree/g, '°'],
-        [/\\arctan/g, 'arctan'],
-        [/\\arcsin/g, 'arcsin'],
-        [/\\arccos/g, 'arccos'],
-        [/\\tan/g, 'tan'],
-        [/\\sin/g, 'sin'],
-        [/\\cos/g, 'cos'],
-        [/\\log/g, 'log'],
-        [/\\ln/g, 'ln'],
-        [/\\theta|\\vartheta/g, 'θ'],
-        [/\\alpha/g, 'α'],
-        [/\\beta/g, 'β'],
-        [/\\gamma/g, 'γ'],
-        [/\\delta/g, 'δ'],
-        [/\\epsilon|\\varepsilon/g, 'ε'],
-        [/\\lambda/g, 'λ'],
-        [/\\mu/g, 'μ'],
-        [/\\nu/g, 'ν'],
-        [/\\pi/g, 'π'],
-        [/\\rho/g, 'ρ'],
-        [/\\sigma/g, 'σ'],
-        [/\\tau/g, 'τ'],
-        [/\\phi|\\varphi/g, 'φ'],
-        [/\\omega/g, 'ω'],
-        [/\\Delta/g, 'Δ'],
-        [/\\Sigma/g, 'Σ'],
-        [/\\Omega/g, 'Ω'],
-        [/\\hati/g, 'î'],
-        [/\\hatj/g, 'ĵ'],
-        [/\\hatk/g, 'k̂'],
+      const replacements = [
+        ['\\cdot', '·'], ['\\times', '×'], ['\\div', '÷'], ['\\pm', '±'], ['\\mp', '∓'],
+        ['\\approx', '≈'], ['\\neq', '≠'], ['\\ne', '≠'], ['\\leq', '≤'], ['\\le', '≤'],
+        ['\\geq', '≥'], ['\\ge', '≥'], ['\\rightarrow', '→'], ['\\to', '→'], ['\\leftarrow', '←'],
+        ['\\leftrightarrow', '↔'], ['\\Rightarrow', '⇒'], ['\\sum', '∑'], ['\\prod', '∏'],
+        ['\\int', '∫'], ['\\infty', '∞'], ['\\partial', '∂'], ['\\nabla', '∇'], ['\\checkmark', '✓'],
+        ['\\degree', '°'], ['\\arctan', 'arctan'], ['\\arcsin', 'arcsin'], ['\\arccos', 'arccos'],
+        ['\\tan', 'tan'], ['\\sin', 'sin'], ['\\cos', 'cos'], ['\\log', 'log'], ['\\ln', 'ln'],
+        ['\\theta', 'θ'], ['\\vartheta', 'θ'], ['\\alpha', 'α'], ['\\beta', 'β'], ['\\gamma', 'γ'],
+        ['\\delta', 'δ'], ['\\epsilon', 'ε'], ['\\varepsilon', 'ε'], ['\\lambda', 'λ'], ['\\mu', 'μ'],
+        ['\\nu', 'ν'], ['\\pi', 'π'], ['\\rho', 'ρ'], ['\\sigma', 'σ'], ['\\tau', 'τ'],
+        ['\\phi', 'φ'], ['\\varphi', 'φ'], ['\\omega', 'ω'], ['\\Delta', 'Δ'], ['\\Sigma', 'Σ'],
+        ['\\Omega', 'Ω'], ['\\hati', 'î'], ['\\hatj', 'ĵ'], ['\\hatk', 'k̂'],
       ];
-      for (const [re, rep] of map) s = s.replace(re, rep);
+      for (const [cmd, sym] of replacements) {
+        s = s.split(cmd).join(sym);
+      }
 
       let prev = '';
       while (prev !== s) {
@@ -257,12 +227,11 @@
         .replace(/\^_1|\^-1/g, '<sup>−1</sup>')
         .replace(/\^2/g, '²')
         .replace(/\^3/g, '³')
-        .replace(/\^\\circ/g, '°')
+        .replace(/\\circ/g, '°')
         .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
         .replace(/\^([A-Za-z0-9+-]+)/g, '<sup>$1</sup>')
         .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
         .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>')
-        .replace(/\\([A-Za-z]+)/g, '$1')
         .replace(/[{}]/g, '');
 
       return s;
@@ -301,8 +270,7 @@
 
       const inlineFormat = (s) => {
         let out = escapeHtml(s);
-        out = out.replace(/\\checkmark/g, '✓');
-        out = out.replace(/\\hati/g, 'î').replace(/\\hatj/g, 'ĵ').replace(/\\hatk/g, 'k̂').replace(/\\tau/g, 'τ');
+        out = out.split('\\checkmark').join('✓').split('\\hati').join('î').split('\\hatj').join('ĵ').split('\\hatk').join('k̂').split('\\tau').join('τ');
         out = out.replace(/\$([^$\n]+)\$/g, (_, m) => `<span style="font-family:'Times New Roman',Times,serif;font-style:italic;">${formatMathReadable(m)}</span>`);
         out = out.replace(/\b([A-Za-z]+)_([A-Za-z0-9]+)\b/g, (_, base, sub) => `${base}<sub>${sub}</sub>`);
         out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -363,68 +331,33 @@
         const line = rawLine.trim();
 
         if (/^```svg/i.test(line)) {
-          closeLists();
-          flushTable();
-          inSvgBlock = true;
-          svgBuffer = [];
-          continue;
+          closeLists(); flushTable(); inSvgBlock = true; svgBuffer = []; continue;
         }
         if (inSvgBlock && /^```/.test(line)) {
-          flushSvgBlock();
-          inSvgBlock = false;
-          continue;
+          flushSvgBlock(); inSvgBlock = false; continue;
         }
-        if (inSvgBlock) {
-          svgBuffer.push(rawLine);
-          continue;
-        }
+        if (inSvgBlock) { svgBuffer.push(rawLine); continue; }
 
         if (/^<svg\b/i.test(line)) {
-          closeLists();
-          flushTable();
-          inSvgBlock = true;
-          svgBuffer = [rawLine];
-          if (/<\/svg>/i.test(line)) {
-            flushSvgBlock();
-            inSvgBlock = false;
-          }
+          closeLists(); flushTable(); inSvgBlock = true; svgBuffer = [rawLine];
+          if (/<\/svg>/i.test(line)) { flushSvgBlock(); inSvgBlock = false; }
           continue;
         }
 
         if (line === '$$') {
-          closeLists();
-          flushTable();
-          if (inMathBlock) {
-            flushMathBlock();
-            inMathBlock = false;
-          } else {
-            inMathBlock = true;
-            mathBuffer = [];
-          }
+          closeLists(); flushTable();
+          if (inMathBlock) { flushMathBlock(); inMathBlock = false; }
+          else { inMathBlock = true; mathBuffer = []; }
           continue;
         }
+        if (inMathBlock) { mathBuffer.push(line); continue; }
 
-        if (inMathBlock) {
-          mathBuffer.push(line);
-          continue;
-        }
-
-        if (isTableRow(line)) {
-          closeLists();
-          tableRows.push(line);
-          continue;
-        }
+        if (isTableRow(line)) { closeLists(); tableRows.push(line); continue; }
         flushTable();
 
-        if (!line) {
-          closeLists();
-          continue;
-        }
-        if (/^-{3,}$/.test(line)) {
-          closeLists();
-          html += '<hr style="border:0;border-top:1px solid #cbd5e1;margin:14px 0;">';
-          continue;
-        }
+        if (!line) { closeLists(); continue; }
+        if (/^-{3,}$/.test(line)) { closeLists(); html += '<hr style="border:0;border-top:1px solid #cbd5e1;margin:14px 0;">'; continue; }
+
         const headingMatch = line.match(/^(#{1,5})\s+(.*)$/);
         if (headingMatch) {
           closeLists();
@@ -461,15 +394,17 @@
     function applyIdentityToMarkdown(text) {
       let out = String(text || '');
       if (docIdentity.teacher) {
-        out = out.replace(/Tim Guru Fisika\s*\/\s*TEACHERFLOW AI/gi, docIdentity.teacher);
-        out = out.replace(/\[Nama Guru\s*\/\s*TEACHERFLOW AI\]/gi, docIdentity.teacher);
-        out = out.replace(/\[Nama Anda\s*\/\s*Guru[^\]]*\]/gi, docIdentity.teacher);
-        out = out.replace(/\[Nama Guru\]/gi, docIdentity.teacher);
+        out = out
+          .replace(/Tim Guru Fisika\s*\/\s*TEACHERFLOW AI/gi, docIdentity.teacher)
+          .replace(/\[Nama Guru\s*\/\s*TEACHERFLOW AI\]/gi, docIdentity.teacher)
+          .replace(/\[Nama Anda\s*\/\s*Guru[^\]]*\]/gi, docIdentity.teacher)
+          .replace(/\[Nama Guru\]/gi, docIdentity.teacher);
       }
       if (docIdentity.school) {
-        out = out.replace(/\[Nama Sekolah\]/gi, docIdentity.school);
-        out = out.replace(/SMA Negeri\s*\/\s*Swasta/gi, docIdentity.school);
-        out = out.replace(/\bSMA\/MA\b/gi, docIdentity.school);
+        out = out
+          .replace(/\[Nama Sekolah\]/gi, docIdentity.school)
+          .replace(/SMA Negeri\s*\/\s*Swasta/gi, docIdentity.school)
+          .replace(/\bSMA\/MA\b/gi, docIdentity.school);
       }
       return out;
     }
@@ -504,7 +439,7 @@
 
       return `
         <br clear="all"/>
-        <table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;margin-top:28px;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.35;color:#101B36;page-break-inside:avoid;break-inside:avoid;">
+        <table border="0" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;margin-top:28px;font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.35;color:#101B36;page-break-inside:avoid;break-inside:avoid;">
           <tr>
             <td width="50%" valign="top" align="center" style="width:50%;border:none;padding:0 12px;text-align:center;">
               <p style="margin:0;text-align:center;">${labelLeft}</p>
@@ -531,59 +466,28 @@
 
     function buildDocumentHtml(titleText, bodyHtml, includeWordXml = false) {
       const wordXml = includeWordXml
-        ? `<xml><w:wordDocument><w:view>print</w:view><w:zoom>100</w:zoom><w:doNotOptimizeForBrowser/></w:wordDocument></xml>`
+        ? '<xml><w:wordDocument><w:view>print</w:view><w:zoom>100</w:zoom><w:doNotOptimizeForBrowser/></w:wordDocument></xml>'
         : '';
 
       return `
         <html xmlns:o='urn:schemas-microsoft-com:office:office'
               xmlns:w='urn:schemas-microsoft-com:office:word'
-              xmlns='[http://www.w3.org/TR/REC-html40](http://www.w3.org/TR/REC-html40)'>
+              xmlns='http://www.w3.org/TR/REC-html40'>
         <head>
           <meta charset='utf-8'>
           <title>${escapeHtml(titleText)}</title>
           ${wordXml}
           <style>
-            @page WordSection1 {
-              size: A4 portrait;
-              margin: 2cm 2cm 2cm 2cm;
-            }
-            @page {
-              size: A4 portrait;
-              margin: 2cm 2cm 2cm 2cm;
-            }
-            div.WordSection1 {
-              page: WordSection1;
-            }
-            body {
-              font-family: "Times New Roman", Times, serif;
-              font-size: 12pt;
-              line-height: 1.5;
-              color: #101B36;
-              margin: 0;
-              padding: 0;
-              background: #ffffff;
-              text-align: justify;
-            }
-            h1, h2, h3, h4, h5 {
-              font-family: "Times New Roman", Times, serif;
-              text-align: left;
-              page-break-after: avoid;
-              break-after: avoid;
-            }
-            p, li {
-              text-align: justify;
-            }
-            table {
-              page-break-inside: avoid;
-              break-inside: avoid;
-            }
+            @page WordSection1 { size: A4 portrait; margin: 2cm; }
+            @page { size: A4 portrait; margin: 2cm; }
+            div.WordSection1 { page: WordSection1; }
+            body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #101B36; margin: 0; padding: 0; background: #ffffff; text-align: justify; }
+            h1, h2, h3, h4, h5 { font-family: "Times New Roman", Times, serif; text-align: left; page-break-after: avoid; break-after: avoid; }
+            p, li { text-align: justify; }
+            table { page-break-inside: avoid; break-inside: avoid; }
           </style>
         </head>
-        <body>
-          <div class="WordSection1">
-            ${bodyHtml}
-          </div>
-        </body>
+        <body><div class="WordSection1">${bodyHtml}</div></body>
         </html>
       `;
     }
@@ -591,19 +495,13 @@
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
       currentSession = session;
-      if (currentSession) {
-        await loadUserData();
-      }
+      if (currentSession) await loadUserData();
       render();
 
       sb.auth.onAuthStateChange(async (_event, session) => {
         currentSession = session;
-        if (currentSession) {
-          await loadUserData();
-        } else {
-          currentProfile = null;
-          historyItems = [];
-        }
+        if (currentSession) await loadUserData();
+        else { currentProfile = null; historyItems = []; }
         render();
       });
     }
@@ -611,13 +509,11 @@
     async function loadUserData() {
       const uid = currentSession.user.id;
       const today = new Date().toISOString().slice(0, 10);
-
       const [{ data: profile }, { data: usage }, { data: gens }] = await Promise.all([
         sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
         sb.from('usage_logs').select('generations_count').eq('user_id', uid).eq('usage_date', today).maybeSingle(),
         sb.from('ai_generations').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(20),
       ]);
-
       currentProfile = profile || null;
       currentUsage = { used: usage?.generations_count || 0, limit: 5 };
       historyItems = gens || [];
@@ -629,7 +525,6 @@
       const password = document.getElementById('auth-password').value;
       const errEl = document.getElementById('auth-error');
       errEl.textContent = '';
-
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) errEl.textContent = error.message;
     }
@@ -639,28 +534,22 @@
       const password = document.getElementById('auth-password').value;
       const errEl = document.getElementById('auth-error');
       errEl.textContent = '';
-
       const { error } = await sb.auth.signUp({ email, password });
-      if (error) {
-        errEl.textContent = error.message;
-      } else {
+      if (error) errEl.textContent = error.message;
+      else {
         errEl.className = 'text-xs text-emerald-600 mt-2';
         errEl.textContent = 'Pendaftaran berhasil. Silakan cek email jika perlu konfirmasi.';
       }
     }
 
-    async function handleLogout() {
-      await sb.auth.signOut();
-    }
+    async function handleLogout() { await sb.auth.signOut(); }
 
     function setLanguage(lang) {
       currentLang = lang;
       localStorage.setItem('tf_lang', lang);
       render();
       const currSelect = document.getElementById('ai-curriculum');
-      if (currSelect) {
-        currSelect.value = defaultCurriculumForLang(lang);
-      }
+      if (currSelect) currSelect.value = defaultCurriculumForLang(lang);
     }
 
     async function handleGenerateAI(e) {
@@ -697,20 +586,11 @@
             Authorization: `Bearer ${token}`,
             apikey: SUPABASE_ANON_KEY,
           },
-          body: JSON.stringify({
-            module_type: moduleType,
-            curriculum,
-            subject,
-            grade,
-            topic,
-            language: currentLang,
-          }),
+          body: JSON.stringify({ module_type: moduleType, curriculum, subject, grade, topic, language: currentLang }),
         });
 
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
         lastGeneratedText = applyIdentityToMarkdown(data.output || '');
         outEl.innerHTML = lastGeneratedText ? markdownToHtml(lastGeneratedText) : '-';
@@ -736,15 +616,8 @@
       const raw = lastGeneratedText || '';
       if (!raw || raw === '-') return;
       const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
-      const bodyHtml =
-        buildHeaderBlock() +
-        markdownToHtml(applyIdentityToMarkdown(raw)) +
-        buildSignatureBlock();
-
-      const fullDoc = buildDocumentHtml(subject, bodyHtml, true);
-      const blob = new Blob(['\ufeff', fullDoc], {
-        type: 'application/msword;charset=utf-8',
-      });
+      const bodyHtml = buildHeaderBlock() + markdownToHtml(applyIdentityToMarkdown(raw)) + buildSignatureBlock();
+      const blob = new Blob(['\ufeff', buildDocumentHtml(subject, bodyHtml, true)], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -758,19 +631,12 @@
       const raw = lastGeneratedText || '';
       if (!raw || raw === '-') return;
       const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
-      const bodyHtml =
-        buildHeaderBlock() +
-        markdownToHtml(applyIdentityToMarkdown(raw)) +
-        buildSignatureBlock();
-
+      const bodyHtml = buildHeaderBlock() + markdownToHtml(applyIdentityToMarkdown(raw)) + buildSignatureBlock();
       const win = window.open('', '_blank');
       if (!win) return;
       win.document.write(buildDocumentHtml(subject, bodyHtml, false));
       win.document.close();
-      win.onload = () => {
-        win.focus();
-        win.print();
-      };
+      win.onload = () => { win.focus(); win.print(); };
     }
 
     function openHistoryItem(idx) {
