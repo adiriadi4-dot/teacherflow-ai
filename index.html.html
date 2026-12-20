@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEACHERFLOW AI — Less Admin. More Teaching.</title>
+  <meta name="description" content="Your Complete AI Teaching Workspace. Save hours on lesson planning, worksheets, assessments, and teacher admin." />
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#101B36',
+            primary: '#3467EB',
+            'primary-dark': '#2552C7',
+            lightbg: '#F5F7FC',
+            tealaccent: '#0F766E',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background-color: #F5F7FC; color: #101B36; }
+    .hidden-view { display: none !important; }
+    .sidebar-link.active {
+      background-color: rgba(52, 103, 235, 0.16);
+      color: #FFFFFF;
+      border-left: 3px solid #3467EB;
+    }
+    .sidebar-link {
+      border-left: 3px solid transparent;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- =========================================================
+       VIEW 1: LANDING PAGE
+       ========================================================= -->
+  <div id="landing-view">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-navy flex items-center justify-center text-white font-bold shadow-sm">
+            <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
+          </div>
+          <span class="text-lg font-extrabold tracking-tight text-navy">TEACHERFLOW <span class="text-primary">AI</span></span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+          <a href="#modules" class="hover:text-primary transition">Modules</a>
+          <a href="#workflow" class="hover:text-primary transition">How It Works</a>
+          <a href="#pricing" class="hover:text-primary transition">Pricing</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <button onclick="openWorkspace('dashboard')" class="hidden sm:inline-flex items-center px-4 py-2 text-sm font-semibold text-navy hover:text-primary transition">
+            Log in
+          </button>
+          <button onclick="openWorkspace('dashboard')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-sm transition">
+            Open Workspace <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-primary text-xs font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-tealaccent"></span>
+          Stage 1 Preview • Built for Global Educators
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-navy tracking-tight max-w-4xl mx-auto leading-tight">
+          Less Admin. <span class="text-primary">More Teaching.</span>
+        </h1>
+        <p class="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Your Complete AI Teaching Workspace. Plan curriculum-aligned lessons, generate worksheets, build assessments, and manage classroom admin—all in one place.
+        </p>
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="openWorkspace('dashboard')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2">
+            Launch Workspace Preview <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </button>
+          <a href="#modules" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-semibold transition flex items-center justify-center gap-2">
+            Explore 4 Studios
+          </a>
+        </div>
+        <p class="mt-5 text-xs text-slate-400">
+          Multilingual AI output planned • English UI • Free, Pro &amp; School tiers
+        </p>
+      </div>
+    </section>
+
+    <!-- 4 Core Modules -->
+    <section id="modules" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <h2 class="text-3xl font-extrabold text-navy">Four Dedicated Teaching Studios</h2>
+        <p class="mt-3 text-slate-600">Not a generic chatbot. Structured workflows tailored for real classroom work.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-blue-50 text-primary flex items-center justify-center mb-4">
+            <i data-lucide="book-open" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg text-navy">Lesson Planning Studio</h3>
+          <p class="mt-2 text-sm text-slate-600">Daily &amp; weekly lesson plans, objectives, differentiation, and curriculum alignment.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-teal-50 text-tealaccent flex items-center justify-center mb-4">
+            <i data-lucide="file-text" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg text-navy">Teaching Material Studio</h3>
+          <p class="mt-2 text-sm text-slate-600">Worksheets, reading passages, study guides, vocabulary builders, and slides.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+            <i data-lucide="check-square" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg text-navy">Assessment Studio</h3>
+          <p class="mt-2 text-sm text-slate-600">Quizzes, MCQs, essays, answer keys, grading rubrics, and feedback assistants.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-navy flex items-center justify-center mb-4">
+            <i data-lucide="briefcase" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-bold text-lg text-navy">Productivity Studio</h3>
+          <p class="mt-2 text-sm text-slate-600">Parent emails, progress reports, announcements, meeting notes, and doc library.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow Section -->
+    <section id="workflow" class="py-16 bg-navy text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="text-3xl font-extrabold">A Simple Workflow That Saves Hours</h2>
+          <p class="mt-3 text-slate-300">From rough idea to ready-to-print PDF or DOCX in minutes.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+          <div class="p-5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-blue-400 font-extrabold text-sm">STEP 01</span>
+            <h4 class="font-bold text-lg mt-1">Choose a Tool</h4>
+            <p class="text-sm text-slate-300 mt-1">Pick a lesson plan, quiz, worksheet, or email template.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-blue-400 font-extrabold text-sm">STEP 02</span>
+            <h4 class="font-bold text-lg mt-1">Enter Details</h4>
+            <p class="text-sm text-slate-300 mt-1">Set subject, grade level, topic, and output language.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-blue-400 font-extrabold text-sm">STEP 03</span>
+            <h4 class="font-bold text-lg mt-1">Generate &amp; Edit</h4>
+            <p class="text-sm text-slate-300 mt-1">AI drafts structured content ready to refine in your editor.</p>
+          </div>
+          <div class="p-5 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-blue-400 font-extrabold text-sm">STEP 04</span>
+            <h4 class="font-bold text-lg mt-1">Save &amp; Export</h4>
+            <p class="text-sm text-slate-300 mt-1">Organize in your workspace and export as PDF or DOCX.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Preview -->
+    <section id="pricing" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <h2 class="text-3xl font-extrabold text-navy">Simple, Transparent Pricing</h2>
+        <p class="mt-3 text-slate-600">Planned freemium model. Billing integration activates in Stage 6.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <!-- Free -->
+        <div class="bg-white p-8 rounded-2xl border border-slate-200 flex flex-col">
+          <h3 class="font-bold text-xl text-navy">Free</h3>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="text-4xl font-extrabold text-navy">$0</span>
+            <span class="text-slate-500 text-sm">/month</span>
+          </div>
+          <ul class="mt-6 space-y-3 text-sm text-slate-600 flex-1">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-tealaccent"></i> 5 AI generations / day</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-tealaccent"></i> Basic AI tools</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-tealaccent"></i> Basic document export</li>
+          </ul>
+          <button onclick="openWorkspace('dashboard')" class="mt-8 w-full py-2.5 rounded-lg border border-slate-300 font-semibold text-navy hover:bg-slate-50 transition">Try Preview</button>
+        </div>
+        <!-- Pro -->
+        <div class="bg-navy text-white p-8 rounded-2xl border-2 border-primary shadow-xl flex flex-col relative">
+          <span class="absolute -top-3 right-6 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">MOST POPULAR</span>
+          <h3 class="font-bold text-xl">Pro</h3>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="text-4xl font-extrabold">$9.99</span>
+            <span class="text-slate-300 text-sm">/month</span>
+          </div>
+          <ul class="mt-6 space-y-3 text-sm text-slate-200 flex-1">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400"></i> 100 AI generations / month</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400"></i> All 4 AI Studios &amp; templates</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-blue-400"></i> PDF &amp; DOCX export + History</li>
+          </ul>
+          <button onclick="openWorkspace('dashboard')" class="mt-8 w-full py-2.5 rounded-lg bg-primary hover:bg-primary-dark font-semibold text-white transition">Preview Workspace</button>
+        </div>
+        <!-- School -->
+        <div class="bg-white p-8 rounded-2xl border border-slate-200 flex flex-col">
+          <h3 class="font-bold text-xl text-navy">School</h3>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="text-4xl font-extrabold text-navy">$29.99</span>
+            <span class="text-slate-500 text-sm">/month</span>
+          </div>
+          <ul class="mt-6 space-y-3 text-sm text-slate-600 flex-1">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-tealaccent"></i> 5 teacher accounts</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-tealaccent"></i> Shared workspace &amp; templates</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-tealaccent"></i> School usage dashboard</li>
+          </ul>
+          <button onclick="openWorkspace('dashboard')" class="mt-8 w-full py-2.5 rounded-lg border border-slate-300 font-semibold text-navy hover:bg-slate-50 transition">Preview Workspace</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-white border-t border-slate-200 py-8 text-center text-sm text-slate-500">
+      <p class="font-semibold text-navy">TEACHERFLOW AI — Less Admin. More Teaching.</p>
+      <p class="mt-1">Stage 1 Product Foundation • Built for global educators.</p>
+    </footer>
+  </div>
+
+
+  <!-- =========================================================
+       VIEW 2: DASHBOARD WORKSPACE
+       ========================================================= -->
+  <div id="workspace-view" class="hidden-view min-h-screen flex bg-lightbg">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-navy text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <button onclick="backToLanding()" class="flex items-center gap-2.5 text-left">
+          <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <span class="font-extrabold text-white tracking-tight text-sm">TEACHERFLOW <span class="text-blue-400">AI</span></span>
+        </button>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="flex-1 py-4 px-3 space-y-1 text-sm font-medium overflow-y-auto">
+        <button onclick="navigate('dashboard')" data-page="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button onclick="navigate('assistant')" data-page="assistant" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="message-square" class="w-4 h-4"></i> AI Assistant
+        </button>
+
+        <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">AI Studios</div>
+        <button onclick="navigate('lesson')" data-page="lesson" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Lesson Planning
+        </button>
+        <button onclick="navigate('materials')" data-page="materials" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Teaching Materials
+        </button>
+        <button onclick="navigate('assessment')" data-page="assessment" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="check-square" class="w-4 h-4"></i> Assessment
+        </button>
+        <button onclick="navigate('productivity')" data-page="productivity" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="briefcase" class="w-4 h-4"></i> Productivity
+        </button>
+
+        <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Workspace</div>
+        <button onclick="navigate('documents')" data-page="documents" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="folder" class="w-4 h-4"></i> My Documents
+        </button>
+        <button onclick="navigate('settings')" data-page="settings" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+          <i data-lucide="settings" class="w-4 h-4"></i> Settings
+        </button>
+      </nav>
+
+      <!-- Footer Status -->
+      <div class="p-4 border-t border-white/10">
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex items-center justify-between text-xs font-semibold text-white">
+            <span>Free Plan (Preview)</span>
+            <span class="text-blue-400">0/5</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
+            <div class="w-0 h-full bg-primary rounded-full"></div>
+          </div>
+          <button onclick="backToLanding()" class="mt-3 w-full text-xs text-slate-300 hover:text-white flex items-center justify-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Landing Page
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-navy">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <h1 id="topbar-title" class="text-lg font-bold text-navy">Dashboard</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i> Stage 1 UI Only — Backend Not Connected
+          </span>
+          <div class="w-9 h-9 rounded-full bg-navy text-white flex items-center justify-center font-bold text-xs">
+            TR
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <main id="workspace-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <!-- Rendered by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT NAVIGATION & UI RENDERING
+       ========================================================= -->
+  <script>
+    lucide.createIcons();
+
+    function openWorkspace(page = 'dashboard') {
+      document.getElementById('landing-view').classList.add('hidden-view');
+      document.getElementById('workspace-view').classList.remove('hidden-view');
+      navigate(page);
+      window.scrollTo(0, 0);
+    }
+
+    function backToLanding() {
+      document.getElementById('workspace-view').classList.add('hidden-view');
+      document.getElementById('landing-view').classList.remove('hidden-view');
+      window.scrollTo(0, 0);
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    const pageTitles = {
+      dashboard: 'Dashboard',
+      assistant: 'AI Assistant',
+      lesson: 'Lesson Planning Studio',
+      materials: 'Teaching Material Studio',
+      assessment: 'Assessment Studio',
+      productivity: 'Teacher Productivity Studio',
+      documents: 'My Documents',
+      settings: 'Settings'
+    };
+
+    function statusBanner(stageLabel) {
+      return `
+        <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+          <i data-lucide="construction" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+          <div class="text-sm text-amber-900">
+            <span class="font-bold">Development Status:</span> This interface is ready for preview (${stageLabel}). No live AI generation, database save, or billing is connected yet.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudioTools(title, subtitle, stage, tools) {
+      return `
+        ${statusBanner(stage)}
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-navy">${title}</h2>
+          <p class="text-slate-600 mt-1">${subtitle}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${tools.map(t => `
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center">
+                    <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">UI Ready • Stage 4</span>
+                </div>
+                <h3 class="font-bold text-navy">${t.name}</h3>
+                <p class="text-sm text-slate-500 mt-1">${t.desc}</p>
+              </div>
+              <button disabled class="mt-4 w-full py-2 rounded-lg bg-slate-100 text-slate-400 text-sm font-semibold cursor-not-allowed">
+                Backend Required (Stage 3–4)
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function navigate(page) {
+      // Update sidebar active state
+      document.querySelectorAll('.sidebar-link').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+      document.getElementById('topbar-title').textContent = pageTitles[page] || 'Dashboard';
+
+      // Close mobile sidebar if open
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+
+      const content = document.getElementById('workspace-content');
+
+      if (page === 'dashboard') {
+        content.innerHTML = `
+          ${statusBanner('Stage 1 Foundation')}
+          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold">Welcome to TEACHERFLOW AI</h2>
+              <p class="text-slate-300 mt-1">Less Admin. More Teaching. Choose a studio below to explore your workspace.</p>
+            </div>
+            <button onclick="navigate('lesson')" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark font-semibold text-sm transition shrink-0">
+              Explore Lesson Studio
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Daily AI Quota</div>
+              <div class="text-2xl font-extrabold text-navy mt-1">0 / 5</div>
+              <div class="text-xs text-slate-400 mt-1">Activates in Stage 3</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Saved Documents</div>
+              <div class="text-2xl font-extrabold text-navy mt-1">0</div>
+              <div class="text-xs text-slate-400 mt-1">Activates in Stage 5</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Subscription</div>
+              <div class="text-2xl font-extrabold text-tealaccent mt-1">Free</div>
+              <div class="text-xs text-slate-400 mt-1">Billing activates in Stage 6</div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500 uppercase">Workspace Mode</div>
+              <div class="text-2xl font-extrabold text-navy mt-1">Preview</div>
+              <div class="text-xs text-slate-400 mt-1">Auth activates in Stage 2</div>
+            </div>
+          </div>
+
+          <h3 class="text-lg font-bold text-navy mb-4">Quick Access — Core Studios</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <button onclick="navigate('lesson')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary hover:shadow-sm transition">
+              <i data-lucide="book-open" class="w-6 h-6 text-primary mb-3"></i>
+              <div class="font-bold text-navy">Lesson Planning</div>
+              <div class="text-xs text-slate-500 mt-1">8 structured tools</div>
+            </button>
+            <button onclick="navigate('materials')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary hover:shadow-sm transition">
+              <i data-lucide="file-text" class="w-6 h-6 text-tealaccent mb-3"></i>
+              <div class="font-bold text-navy">Teaching Materials</div>
+              <div class="text-xs text-slate-500 mt-1">8 structured tools</div>
+            </button>
+            <button onclick="navigate('assessment')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary hover:shadow-sm transition">
+              <i data-lucide="check-square" class="w-6 h-6 text-indigo-600 mb-3"></i>
+              <div class="font-bold text-navy">Assessment Studio</div>
+              <div class="text-xs text-slate-500 mt-1">9 structured tools</div>
+            </button>
+            <button onclick="navigate('productivity')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary hover:shadow-sm transition">
+              <i data-lucide="briefcase" class="w-6 h-6 text-navy mb-3"></i>
+              <div class="font-bold text-navy">Productivity Studio</div>
+              <div class="text-xs text-slate-500 mt-1">8 structured tools</div>
+            </button>
+          </div>
+
+          <div class="bg-white p-6 rounded-2xl border border-slate-200">
+            <h3 class="text-base font-bold text-navy mb-2">Recent Activity</h3>
+            <p class="text-sm text-slate-500">No saved documents yet. Once Supabase Auth &amp; Database are connected (Stage 2 &amp; Stage 5), your recent lesson plans and assessments will appear here.</p>
+          </div>
+        `;
+      } else if (page === 'lesson') {
+        content.innerHTML = renderStudioTools(
+          'Lesson Planning Studio',
+          'Plan structured, differentiated, and curriculum-aligned lessons.',
+          'Stage 1 UI Preview',
+          [
+            { name: 'AI Lesson Planner', icon: 'book-open', desc: 'Complete 14-section lesson plan ready for class.' },
+            { name: 'Learning Objectives Generator', icon: 'target', desc: 'Measurable objectives aligned with Bloom’s Taxonomy.' },
+            { name: 'Curriculum Alignment Assistant', icon: 'layers', desc: 'Align lessons to national or international standards.' },
+            { name: 'Teaching Strategy Generator', icon: 'lightbulb', desc: 'Active learning strategies tailored to your topic.' },
+            { name: 'Daily Lesson Planner', icon: 'calendar', desc: 'Fast single-session schedule with time blocks.' },
+            { name: 'Weekly Lesson Planner', icon: 'calendar-range', desc: 'Cohesive 5-day unit overview and pacing.' },
+            { name: 'Differentiated Lesson Planner', icon: 'users', desc: 'Support, core, and extension tiers in one plan.' },
+            { name: 'Lesson Reflection Generator', icon: 'pen-tool', desc: 'Structured post-lesson reflection prompts.' }
+          ]
+        );
+      } else if (page === 'materials') {
+        content.innerHTML = renderStudioTools(
+          'Teaching Material Studio',
+          'Create editable, classroom-ready learning resources.',
+          'Stage 1 UI Preview',
+          [
+            { name: 'Worksheet Generator', icon: 'file-text', desc: 'Structured student worksheets with clear instructions.' },
+            { name: 'Reading Passage Generator', icon: 'book', desc: 'Level-appropriate passages with comprehension tasks.' },
+            { name: 'Educational Activity Generator', icon: 'sparkles', desc: 'Hands-on group and individual classroom activities.' },
+            { name: 'Presentation Content Generator', icon: 'presentation', desc: 'Slide-by-slide outlines and speaker notes.' },
+            { name: 'Study Guide Generator', icon: 'bookmark', desc: 'Concise exam review sheets and key concepts.' },
+            { name: 'Homework Generator', icon: 'home', desc: 'Focused practice tasks with answer guidance.' },
+            { name: 'Classroom Discussion Questions', icon: 'message-circle', desc: 'Higher-order prompts to spark participation.' },
+            { name: 'Vocabulary Builder', icon: 'list', desc: 'Key terms, definitions, and context sentences.' }
+          ]
+        );
+      } else if (page === 'assessment') {
+        content.innerHTML = renderStudioTools(
+          'Assessment Studio',
+          'Build quizzes, rubrics, answer keys, and student feedback.',
+          'Stage 1 UI Preview',
+          [
+            { name: 'Quiz Generator', icon: 'check-square', desc: 'Custom quizzes by grade, topic, and difficulty.' },
+            { name: 'Multiple Choice Questions', icon: 'list-checks', desc: 'Distractor-checked MCQs with answer keys.' },
+            { name: 'Short Answer Questions', icon: 'align-left', desc: 'Targeted prompts with sample responses.' },
+            { name: 'Essay Questions', icon: 'file-pen', desc: 'Analytical prompts aligned to objectives.' },
+            { name: 'Answer Key Generator', icon: 'key', desc: 'Structured scoring keys for fast grading.' },
+            { name: 'Explanation Generator', icon: 'help-circle', desc: 'Clear step-by-step explanations for students.' },
+            { name: 'Rubric Generator', icon: 'table', desc: 'Multi-level grading rubrics ready to export.' },
+            { name: 'Essay Feedback Assistant', icon: 'message-square-text', desc: 'Constructive strengths and next-step notes.' },
+            { name: 'Assessment Report Generator', icon: 'bar-chart-3', desc: 'Class-level summary and instructional insights.' }
+          ]
+        );
+      } else if (page === 'productivity') {
+        content.innerHTML = renderStudioTools(
+          'Teacher Productivity Studio',
+          'Streamline communication, reporting, and daily admin.',
+          'Stage 1 UI Preview',
+          [
+            { name: 'Parent Email Assistant', icon: 'mail', desc: 'Clear, empathetic emails for parents and guardians.' },
+            { name: 'Student Progress Report', icon: 'clipboard-list', desc: 'Personalized term and progress narratives.' },
+            { name: 'Classroom Announcement Writer', icon: 'megaphone', desc: 'Concise updates for parents and students.' },
+            { name: 'Teaching Reflection', icon: 'notebook-pen', desc: 'Professional development and portfolio notes.' },
+            { name: 'Meeting Notes Generator', icon: 'users', desc: 'Turn rough notes into action items.' },
+            { name: 'Professional Document Writer', icon: 'file-check', desc: 'Letters, proposals, and official school memos.' },
+            { name: 'Teacher Project Organizer', icon: 'folder-kanban', desc: 'Organize units and events in one place.' },
+            { name: 'Saved Document Library', icon: 'library', desc: 'Search, tag, and reuse your saved work.' }
+          ]
+        );
+      } else if (page === 'assistant') {
+        content.innerHTML = `
+          ${statusBanner('Stage 3 AI Engine')}
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-2xl mx-auto">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-primary flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="message-square" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-xl font-bold text-navy">AI Teaching Assistant</h2>
+            <p class="text-sm text-slate-500 mt-2">The secure AI chat assistant will be connected via Supabase Edge Functions in Stage 3. API keys are never stored in the browser.</p>
+          </div>
+        `;
+      } else if (page === 'documents') {
+        content.innerHTML = `
+          ${statusBanner('Stage 5 Document Management')}
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center max-w-2xl mx-auto">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-navy flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="folder" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-xl font-bold text-navy">My Documents Library</h2>
+            <p class="text-sm text-slate-500 mt-2">Save, edit, version, and export PDF/DOCX documents once the Supabase PostgreSQL database is connected.</p>
+          </div>
+        `;
+      } else if (page === 'settings') {
+        content.innerHTML = `
+          ${statusBanner('Stage 2 & Stage 6')}
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 max-w-2xl space-y-4">
+            <h2 class="text-xl font-bold text-navy">Account &amp; Workspace Settings</h2>
+            <div class="p-4 rounded-xl bg-lightbg border border-slate-200">
+              <div class="text-sm font-bold text-navy">Authentication (Supabase Auth)</div>
+              <div class="text-xs text-slate-500 mt-1">Register, Login, Logout, and Password Recovery will be configured in Stage 2.</div>
+            </div>
+            <div class="p-4 rounded-xl bg-lightbg border border-slate-200">
+              <div class="text-sm font-bold text-navy">Subscription &amp; Billing</div>
+              <div class="text-xs text-slate-500 mt-1">Free ($0), Pro ($9.99/mo), and School ($29.99/mo) plans with server-verified webhooks will be configured in Stage 6.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
