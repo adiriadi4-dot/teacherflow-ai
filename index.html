@@ -225,6 +225,32 @@
       return html;
     }
 
+    function applyIdentityToMarkdown(text) {
+      let out = String(text || '');
+      if (docIdentity.teacher) {
+        out = out.replace(/\[Nama Guru\s*\/\s*TEACHERFLOW AI\]/gi, docIdentity.teacher);
+        out = out.replace(/\[Nama Anda\s*\/\s*Guru[^\]]*\]/gi, docIdentity.teacher);
+        out = out.replace(/\[Nama Guru\]/gi, docIdentity.teacher);
+      }
+      if (docIdentity.school) {
+        out = out.replace(/\[Nama Sekolah\]/gi, docIdentity.school);
+        out = out.replace(/SMA Negeri\s*\/\s*Swasta/gi, docIdentity.school);
+        out = out.replace(/\bSMA\/MA\b/gi, docIdentity.school);
+      }
+      return out;
+    }
+
+    function buildHeaderBlock() {
+      const id = docIdentity;
+      if (!id.school && !id.teacher) return '';
+      return `
+        <div style="border-bottom:2px solid #101B36;padding-bottom:8px;margin-bottom:16px;">
+          ${id.school ? `<div style="font-size:14pt;font-weight:700;color:#101B36;text-transform:uppercase;">${escapeHtml(id.school)}</div>` : ''}
+          ${id.teacher ? `<div style="font-size:10.5pt;color:#334155;">Penyusun: ${escapeHtml(id.teacher)}${id.teacherNip ? ` (NIP. ${escapeHtml(id.teacherNip)})` : ''}</div>` : ''}
+        </div>
+      `;
+    }
+
     function buildSignatureBlock() {
       const id = docIdentity;
       if (!id.teacher && !id.principal && !id.school) return '';
@@ -234,7 +260,7 @@
       const roleRight = currentLang === 'id' ? 'Guru Mata Pelajaran' : 'Subject Teacher';
 
       return `
-        <table style="width:100%;margin-top:36px;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#101B36;">
+        <table style="width:100%;margin-top:36px;border-collapse:collapse;font-size:11pt;color:#101B36;">
           <tr>
             <td style="width:50%;vertical-align:top;text-align:center;padding:8px;">
               ${labelLeft}<br/>
@@ -253,28 +279,57 @@
       `;
     }
 
-    function buildHeaderBlock() {
-      const id = docIdentity;
-      if (!id.school && !id.teacher) return '';
+    function buildPrintDocumentHtml(titleText, bodyHtml) {
       return `
-        <div style="border-bottom:2px solid #101B36;padding-bottom:8px;margin-bottom:16px;font-family:Calibri,Arial,sans-serif;">
-          ${id.school ? `<div style="font-size:14pt;font-weight:700;color:#101B36;text-transform:uppercase;">${escapeHtml(id.school)}</div>` : ''}
-          ${id.teacher ? `<div style="font-size:10.5pt;color:#334155;">Penyusun: ${escapeHtml(id.teacher)}${id.teacherNip ? ` (NIP. ${escapeHtml(id.teacherNip)})` : ''}</div>` : ''}
-        </div>
+        <html xmlns:o='urn:schemas-microsoft-com:office:office'
+              xmlns:w='urn:schemas-microsoft-com:office:word'
+              xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset='utf-8'>
+          <title>${escapeHtml(titleText)}</title>
+          <xml>
+            <w:wordDocument>
+              <w:view>print</w:view>
+              <w:zoom>100</w:zoom>
+              <w:doNotOptimizeForBrowser/>
+            </w:wordDocument>
+          </xml>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 2cm 2cm 2cm 2cm;
+            }
+            body {
+              font-family: "Calibri", "Arial", sans-serif;
+              font-size: 11pt;
+              line-height: 1.45;
+              color: #101B36;
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+            }
+            .page-container {
+              width: 100%;
+              max-width: 17cm;
+              margin: 0 auto;
+            }
+            h1, h2, h3, h4, h5 {
+              page-break-after: avoid;
+              break-after: avoid;
+            }
+            table {
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="page-container">
+            ${bodyHtml}
+          </div>
+        </body>
+        </html>
       `;
-    }
-
-    function applyIdentityToMarkdown(text) {
-      let out = String(text || '');
-      if (docIdentity.teacher) {
-        out = out.replace(/\[Nama Guru\s*\/\s*TEACHERFLOW AI\]/gi, docIdentity.teacher);
-        out = out.replace(/\[Nama Guru\]/gi, docIdentity.teacher);
-      }
-      if (docIdentity.school) {
-        out = out.replace(/\[Nama Sekolah\]/gi, docIdentity.school);
-        out = out.replace(/SMA Negeri\s*\/\s*Swasta/gi, docIdentity.school);
-      }
-      return out;
     }
 
     async function init() {
@@ -420,54 +475,46 @@
       navigator.clipboard?.writeText(text);
     }
 
-    function exportAIPDF() {
-      saveIdentity();
-      const raw = lastGeneratedText || '';
-      if (!raw || raw === '-') return;
-      const bodyHtml = buildHeaderBlock() + markdownToHtml(applyIdentityToMarkdown(raw)) + buildSignatureBlock();
-      const win = window.open('', '_blank');
-      if (!win) return;
-      win.document.write(`
-        <html>
-          <head>
-            <title>TEACHERFLOW AI - Modul</title>
-            <style>
-              body { font-family: Calibri, Arial, sans-serif; line-height: 1.55; padding: 28px 36px; color: #101B36; font-size: 11pt; }
-            </style>
-          </head>
-          <body>${bodyHtml}</body>
-        </html>
-      `);
-      win.document.close();
-      win.focus();
-      win.print();
-    }
-
     function exportAIWord() {
       saveIdentity();
       const raw = lastGeneratedText || '';
       if (!raw || raw === '-') return;
       const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
-      const bodyHtml = buildHeaderBlock() + markdownToHtml(applyIdentityToMarkdown(raw)) + buildSignatureBlock();
-      const html = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
-          <head>
-            <meta charset='utf-8'>
-            <title>${escapeHtml(subject)}</title>
-            <style>
-              body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: #101B36; }
-            </style>
-          </head>
-          <body>${bodyHtml}</body>
-        </html>
-      `;
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const bodyHtml =
+        buildHeaderBlock() +
+        markdownToHtml(applyIdentityToMarkdown(raw)) +
+        buildSignatureBlock();
+
+      const fullDoc = buildPrintDocumentHtml(subject, bodyHtml);
+      const blob = new Blob(['\ufeff', fullDoc], {
+        type: 'application/msword;charset=utf-8',
+      });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `TEACHERFLOW-${subject.replace(/\s+/g, '-') || 'Modul'}.doc`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function exportAIPDF() {
+      saveIdentity();
+      const raw = lastGeneratedText || '';
+      if (!raw || raw === '-') return;
+      const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
+      const bodyHtml =
+        buildHeaderBlock() +
+        markdownToHtml(applyIdentityToMarkdown(raw)) +
+        buildSignatureBlock();
+
+      const win = window.open('', '_blank');
+      if (!win) return;
+      win.document.write(buildPrintDocumentHtml(subject, bodyHtml));
+      win.document.close();
+      win.onload = () => {
+        win.focus();
+        win.print();
+      };
     }
 
     function openHistoryItem(idx) {
