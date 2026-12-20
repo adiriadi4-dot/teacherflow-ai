@@ -4,14 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TEACHERFLOW AI — Less Admin. More Teaching.</title>
-  <meta name="description" content="Your Complete AI Teaching Workspace. Save hours on lesson planning, worksheets, assessments, and teacher admin." />
+  <meta name="description" content="Your Complete AI Teaching Workspace." />
 
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,16 +22,14 @@
             lightbg: '#F5F7FC',
             tealaccent: '#0F766E',
           },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
         }
       }
     }
   </script>
 
-  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     html { scroll-behavior: smooth; }
@@ -49,14 +45,12 @@
 </head>
 <body class="antialiased">
 
-  <!-- =========================================================
-       VIEW 1: LANDING PAGE
-       ========================================================= -->
+  <!-- VIEW 1: LANDING PAGE -->
   <div id="landing-view">
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-navy flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-navy flex items-center justify-center text-white shrink-0">
             <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
           </div>
           <span class="text-base sm:text-lg font-extrabold tracking-tight text-navy truncate">
@@ -64,118 +58,93 @@
           </span>
         </div>
 
-        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-          <a href="#modules" data-i18n="navModules" class="hover:text-primary transition">Modules</a>
-          <a href="#workflow" data-i18n="navWorkflow" class="hover:text-primary transition">How It Works</a>
-          <a href="#pricing" data-i18n="navPricing" class="hover:text-primary transition">Pricing</a>
-        </nav>
-
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <!-- Language Switcher -->
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
-            <button id="lang-en-landing" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md bg-navy text-white transition">EN</button>
-            <button id="lang-id-landing" onclick="setLanguage('id')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-navy transition">ID</button>
+            <button id="lang-en-landing" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md bg-navy text-white">EN</button>
+            <button id="lang-id-landing" onclick="setLanguage('id')" class="px-2.5 py-1 rounded-md text-slate-600">ID</button>
           </div>
-
-          <button onclick="openWorkspace('dashboard')" data-i18n="openWorkspace" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-            <span>Open Workspace</span>
+          <button onclick="openAuth('login')" data-i18n="signIn" class="hidden sm:inline-flex px-3.5 py-2 text-sm font-semibold text-navy hover:text-primary">
+            Sign In
+          </button>
+          <button onclick="handleGetStarted()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold">
+            <span data-i18n="getStarted">Get Started</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
     </header>
 
-    <section class="relative overflow-hidden bg-white border-b border-slate-200">
+    <section class="bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-primary text-xs font-semibold mb-6">
           <span class="w-2 h-2 rounded-full bg-tealaccent"></span>
-          <span data-i18n="heroBadge">Stage 1B Preview • Bilingual UI (EN / ID)</span>
+          <span data-i18n="stage2Badge">Stage 2 • Supabase Authentication</span>
         </div>
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-navy tracking-tight max-w-4xl mx-auto leading-tight">
+        <h1 class="text-4xl sm:text-6xl font-extrabold text-navy tracking-tight max-w-4xl mx-auto">
           <span data-i18n="heroTitleA">Less Admin.</span>
           <span data-i18n="heroTitleB" class="text-primary">More Teaching.</span>
         </h1>
-        <p data-i18n="heroSubtitle" class="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          Your Complete AI Teaching Workspace. Plan curriculum-aligned lessons, generate worksheets, build assessments, and manage classroom admin—all in one place.
+        <p data-i18n="heroSubtitle" class="mt-6 text-lg text-slate-600 max-w-2xl mx-auto">
+          Your Complete AI Teaching Workspace. Plan lessons, create worksheets, build assessments, and manage teacher admin.
         </p>
         <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button onclick="openWorkspace('dashboard')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2">
-            <span data-i18n="heroCta">Launch Workspace Preview</span>
-            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <button onclick="openAuth('register')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold flex items-center justify-center gap-2">
+            <span data-i18n="createAccount">Create Free Account</span>
+            <i data-lucide="user-plus" class="w-5 h-5"></i>
           </button>
-          <a href="#modules" data-i18n="heroSecondary" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-semibold transition flex items-center justify-center gap-2">
-            Explore 4 Studios
-          </a>
+          <button onclick="openAuth('login')" data-i18n="signInWorkspace" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-semibold">
+            Sign In to Workspace
+          </button>
         </div>
       </div>
     </section>
-
-    <section id="modules" class="py-16 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <h2 data-i18n="modulesTitle" class="text-3xl font-extrabold text-navy">Four Dedicated Teaching Studios</h2>
-        <p data-i18n="modulesSubtitle" class="mt-2 text-slate-600">Not a generic chatbot. Structured workflows tailored for real classroom work.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <i data-lucide="book-open" class="w-6 h-6 text-primary mb-3"></i>
-          <h3 data-lucide-skip data-i18n="m1Title" class="font-bold text-lg text-navy">Lesson Planning Studio</h3>
-          <p data-i18n="m1Desc" class="mt-2 text-sm text-slate-600">Daily &amp; weekly lesson plans, objectives, differentiation, and alignment.</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <i data-lucide="file-text" class="w-6 h-6 text-tealaccent mb-3"></i>
-          <h3 data-i18n="m2Title" class="font-bold text-lg text-navy">Teaching Material Studio</h3>
-          <p data-i18n="m2Desc" class="mt-2 text-sm text-slate-600">Worksheets, reading passages, study guides, and vocabulary builders.</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <i data-lucide="check-square" class="w-6 h-6 text-indigo-600 mb-3"></i>
-          <h3 data-i18n="m3Title" class="font-bold text-lg text-navy">Assessment Studio</h3>
-          <p data-i18n="m3Desc" class="mt-2 text-sm text-slate-600">Quizzes, MCQs, essays, answer keys, rubrics, and feedback.</p>
-        </div>
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <i data-lucide="briefcase" class="w-6 h-6 text-navy mb-3"></i>
-          <h3 data-i18n="m4Title" class="font-bold text-lg text-navy">Productivity Studio</h3>
-          <p data-i18n="m4Desc" class="mt-2 text-sm text-slate-600">Parent emails, progress reports, announcements, and notes.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="workflow" class="py-14 bg-navy text-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 data-i18n="workflowTitle" class="text-2xl font-extrabold">Choose → Input → Generate → Edit → Save → Export</h2>
-        <p data-i18n="workflowDesc" class="text-slate-300 text-sm mt-2">Structured AI workflows built for teachers—not a generic chat box.</p>
-      </div>
-    </section>
-
-    <section id="pricing" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        <div class="bg-white p-7 rounded-2xl border border-slate-200">
-          <h3 class="font-bold text-lg text-navy">Free</h3>
-          <div class="text-3xl font-extrabold mt-2">$0<span class="text-sm font-normal text-slate-500" data-i18n="perMonth">/mo</span></div>
-          <p data-i18n="freeDesc" class="text-sm text-slate-600 mt-3">5 AI generations/day • Basic tools</p>
-        </div>
-        <div class="bg-navy text-white p-7 rounded-2xl border-2 border-primary">
-          <h3 class="font-bold text-lg">Pro</h3>
-          <div class="text-3xl font-extrabold mt-2">$9.99<span class="text-sm font-normal text-slate-300" data-i18n="perMonth">/mo</span></div>
-          <p data-i18n="proDesc" class="text-sm text-slate-300 mt-3">100 AI generations/mo • PDF &amp; DOCX export</p>
-        </div>
-        <div class="bg-white p-7 rounded-2xl border border-slate-200">
-          <h3 class="font-bold text-lg text-navy">School</h3>
-          <div class="text-3xl font-extrabold mt-2">$29.99<span class="text-sm font-normal text-slate-500" data-i18n="perMonth">/mo</span></div>
-          <p data-i18n="schoolDesc" class="text-sm text-slate-600 mt-3">5 teacher accounts • Shared workspace</p>
-        </div>
-      </div>
-    </section>
-
-    <footer class="bg-white border-t border-slate-200 py-8 text-center text-sm text-slate-500">
-      <p class="font-semibold text-navy">TEACHERFLOW AI — Less Admin. More Teaching.</p>
-      <p data-i18n="footerNote" class="mt-1">Stage 1B UI Preview • Backend &amp; AI not connected yet.</p>
-    </footer>
   </div>
 
-  <!-- =========================================================
-       VIEW 2: WORKSPACE DASHBOARD
-       ========================================================= -->
+  <!-- VIEW 2: AUTHENTICATION -->
+  <div id="auth-view" class="hidden-view min-h-screen flex items-center justify-center p-4 bg-lightbg">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-7">
+      <div class="flex items-center justify-between mb-5">
+        <button onclick="backToLanding()" class="text-xs font-semibold text-slate-500 hover:text-navy flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> <span data-i18n="backLanding">Back to Landing</span>
+        </button>
+        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
+          <button id="lang-en-auth" onclick="setLanguage('en')" class="px-2 py-0.5 rounded bg-navy text-white">EN</button>
+          <button id="lang-id-auth" onclick="setLanguage('id')" class="px-2 py-0.5 rounded text-slate-600">ID</button>
+        </div>
+      </div>
+
+      <h2 id="auth-title" class="text-2xl font-extrabold text-navy">Sign In</h2>
+      <p id="auth-subtitle" class="text-sm text-slate-500 mt-1">Access your teaching workspace.</p>
+
+      <div id="auth-alert" class="hidden mt-4 p-3 rounded-xl text-xs font-medium border"></div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-5 space-y-4">
+        <div id="field-fullname" class="hidden">
+          <label data-i18n="labelName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <input id="auth-fullname" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label data-i18n="labelEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input id="auth-email" type="email" required placeholder="teacher@school.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div id="field-password">
+          <label data-i18n="labelPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="auth-password" type="password" minlength="6" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm">
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-between gap-2 text-xs">
+        <button type="button" onclick="switchAuthMode('register')" data-i18n="linkRegister" class="text-primary font-semibold hover:underline">Create account</button>
+        <button type="button" onclick="switchAuthMode('login')" data-i18n="linkLogin" class="text-slate-600 font-semibold hover:underline">Sign in</button>
+        <button type="button" onclick="switchAuthMode('recovery')" data-i18n="linkRecovery" class="text-slate-500 hover:underline">Forgot password?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PROTECTED WORKSPACE -->
   <div id="workspace-view" class="hidden-view min-h-screen flex bg-lightbg overflow-x-hidden">
     <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
 
@@ -185,7 +154,7 @@
           <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
           </div>
-          <span class="font-extrabold text-white tracking-tight text-sm">TEACHERFLOW <span class="text-blue-400">AI</span></span>
+          <span class="font-extrabold text-white text-sm">TEACHERFLOW <span class="text-blue-400">AI</span></span>
         </button>
         <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -193,72 +162,36 @@
       </div>
 
       <nav class="flex-1 py-4 px-3 space-y-1 text-sm font-medium overflow-y-auto">
-        <button onclick="navigate('dashboard')" data-page="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+        <button onclick="navigate('dashboard')" data-page="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span data-i18n="navDashboard">Dashboard</span>
         </button>
-        <button onclick="navigate('assistant')" data-page="assistant" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-          <i data-lucide="message-square" class="w-4 h-4"></i> <span data-i18n="navAssistant">AI Assistant</span>
-        </button>
-
-        <div data-i18n="navStudiosGroup" class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">AI Studios</div>
-        <button onclick="navigate('lesson')" data-page="lesson" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-          <i data-lucide="book-open" class="w-4 h-4"></i> <span data-i18n="navLesson">Lesson Planning</span>
-        </button>
-        <button onclick="navigate('materials')" data-page="materials" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-          <i data-lucide="file-text" class="w-4 h-4"></i> <span data-i18n="navMaterials">Teaching Materials</span>
-        </button>
-        <button onclick="navigate('assessment')" data-page="assessment" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-          <i data-lucide="check-square" class="w-4 h-4"></i> <span data-i18n="navAssessment">Assessment</span>
-        </button>
-        <button onclick="navigate('productivity')" data-page="productivity" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-          <i data-lucide="briefcase" class="w-4 h-4"></i> <span data-i18n="navProductivity">Productivity</span>
-        </button>
-
-        <div data-i18n="navWorkspaceGroup" class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Workspace</div>
-        <button onclick="navigate('documents')" data-page="documents" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
-          <i data-lucide="folder" class="w-4 h-4"></i> <span data-i18n="navDocuments">My Documents</span>
-        </button>
-        <button onclick="navigate('settings')" data-page="settings" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white transition">
+        <button onclick="navigate('settings')" data-page="settings" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
           <i data-lucide="settings" class="w-4 h-4"></i> <span data-i18n="navSettings">Settings</span>
         </button>
       </nav>
 
       <div class="p-4 border-t border-white/10">
-        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-          <div class="flex items-center justify-between text-xs font-semibold text-white">
-            <span data-i18n="planPreview">Free Plan (Preview)</span>
-            <span class="text-blue-400">0/5</span>
-          </div>
-          <div class="w-full h-1.5 bg-white/10 rounded-full mt-2 overflow-hidden">
-            <div class="w-0 h-full bg-primary rounded-full"></div>
-          </div>
-          <button onclick="backToLanding()" class="mt-3 w-full text-xs text-slate-300 hover:text-white flex items-center justify-center gap-1">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> <span data-i18n="backLanding">Back to Landing Page</span>
-          </button>
-        </div>
+        <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-lg bg-white/5 hover:bg-red-500/20 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i> <span data-i18n="signOut">Sign Out</span>
+        </button>
       </div>
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">
       <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-navy shrink-0">
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-navy">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <h1 id="topbar-title" class="text-base sm:text-lg font-bold text-navy truncate">Dashboard</h1>
         </div>
-
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <!-- Language Switcher in Workspace -->
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
-            <button id="lang-en-ws" onclick="setLanguage('en')" class="px-2 py-1 rounded-md bg-navy text-white transition">EN</button>
-            <button id="lang-id-ws" onclick="setLanguage('id')" class="px-2 py-1 rounded-md text-slate-600 hover:text-navy transition">ID</button>
+            <button id="lang-en-ws" onclick="setLanguage('en')" class="px-2 py-1 rounded-md bg-navy text-white">EN</button>
+            <button id="lang-id-ws" onclick="setLanguage('id')" class="px-2 py-1 rounded-md text-slate-600">ID</button>
           </div>
-
-          <span data-i18n="statusBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
-            Stage 1B UI Only
-          </span>
-          <div class="w-9 h-9 rounded-full bg-navy text-white flex items-center justify-center font-bold text-xs">TR</div>
+          <span id="user-email-badge" class="hidden md:inline-block text-xs text-slate-600"></span>
+          <div id="user-avatar" class="w-9 h-9 rounded-full bg-navy text-white flex items-center justify-center font-bold text-xs">TF</div>
         </div>
       </header>
 
@@ -267,374 +200,251 @@
   </div>
 
   <script>
-    const translations = {
-      en: {
-        navModules: 'Modules',
-        navWorkflow: 'How It Works',
-        navPricing: 'Pricing',
-        openWorkspace: 'Open Workspace',
-        heroBadge: 'Stage 1B Preview • Bilingual UI (EN / ID)',
-        heroTitleA: 'Less Admin.',
-        heroTitleB: 'More Teaching.',
-        heroSubtitle: 'Your Complete AI Teaching Workspace. Plan curriculum-aligned lessons, generate worksheets, build assessments, and manage classroom admin—all in one place.',
-        heroCta: 'Launch Workspace Preview',
-        heroSecondary: 'Explore 4 Studios',
-        modulesTitle: 'Four Dedicated Teaching Studios',
-        modulesSubtitle: 'Not a generic chatbot. Structured workflows tailored for real classroom work.',
-        m1Title: 'Lesson Planning Studio',
-        m1Desc: 'Daily & weekly lesson plans, objectives, differentiation, and alignment.',
-        m2Title: 'Teaching Material Studio',
-        m2Desc: 'Worksheets, reading passages, study guides, and vocabulary builders.',
-        m3Title: 'Assessment Studio',
-        m3Desc: 'Quizzes, MCQs, essays, answer keys, rubrics, and feedback.',
-        m4Title: 'Productivity Studio',
-        m4Desc: 'Parent emails, progress reports, announcements, and notes.',
-        workflowTitle: 'Choose → Input → Generate → Edit → Save → Export',
-        workflowDesc: 'Structured AI workflows built for teachers—not a generic chat box.',
-        perMonth: '/mo',
-        freeDesc: '5 AI generations/day • Basic tools',
-        proDesc: '100 AI generations/mo • PDF & DOCX export',
-        schoolDesc: '5 teacher accounts • Shared workspace',
-        footerNote: 'Stage 1B UI Preview • Backend & AI not connected yet.',
-        navDashboard: 'Dashboard',
-        navAssistant: 'AI Assistant',
-        navStudiosGroup: 'AI Studios',
-        navLesson: 'Lesson Planning',
-        navMaterials: 'Teaching Materials',
-        navAssessment: 'Assessment',
-        navProductivity: 'Productivity',
-        navWorkspaceGroup: 'Workspace',
-        navDocuments: 'My Documents',
-        navSettings: 'Settings',
-        planPreview: 'Free Plan (Preview)',
-        backLanding: 'Back to Landing Page',
-        statusBadge: 'Stage 1B UI Only',
-        bannerTitle: 'Development Status:',
-        bannerText: 'UI preview only. Live AI generation, database save, and billing are not connected yet.',
-        welcomeTitle: 'Welcome to TEACHERFLOW AI',
-        welcomeDesc: 'Less Admin. More Teaching. Pick a studio below to preview the layout.',
-        exploreBtn: 'Explore Lesson Studio',
-        statQuota: 'DAILY AI QUOTA',
-        statDocs: 'SAVED DOCUMENTS',
-        statSub: 'SUBSCRIPTION',
-        statMode: 'WORKSPACE MODE',
-        previewVal: 'Preview',
-        quickAccess: 'Quick Access — Core Studios',
-        toolsCount: 'structured tools',
-        recentTitle: 'Recent Activity',
-        recentEmpty: 'No saved documents yet. Database & document saving will be added in later stages.',
-        uiReady: 'UI Ready',
-        disabledBtn: 'Backend Coming Later'
-      },
-      id: {
-        navModules: 'Modul',
-        navWorkflow: 'Cara Kerja',
-        navPricing: 'Harga',
-        openWorkspace: 'Buka Workspace',
-        heroBadge: 'Pratinjau Tahap 1B • Antarmuka 2 Bahasa (EN / ID)',
-        heroTitleA: 'Administrasi Ringkas.',
-        heroTitleB: 'Mengajar Lebih Fokus.',
-        heroSubtitle: 'Workspace AI lengkap untuk guru. Susun RPP/modul ajar, LKPD, soal asesmen, dan administrasi kelas dalam satu tempat.',
-        heroCta: 'Buka Pratinjau Workspace',
-        heroSecondary: 'Lihat 4 Studio',
-        modulesTitle: 'Empat Studio Khusus Guru',
-        modulesSubtitle: 'Bukan sekadar chatbot biasa. Alur kerja terstruktur untuk kebutuhan mengajar nyata.',
-        m1Title: 'Studio Perencanaan Pembelajaran',
-        m1Desc: 'Rencana harian & mingguan, tujuan belajar, diferensiasi, dan keselarasan kurikulum.',
-        m2Title: 'Studio Bahan Ajar',
-        m2Desc: 'LKPD, teks bacaan, panduan belajar, dan pengayaan kosakata.',
-        m3Title: 'Studio Asesmen',
-        m3Desc: 'Kuis, pilihan ganda, esai, kunci jawaban, rubrik, dan umpan balik.',
-        m4Title: 'Studio Produktivitas',
-        m4Desc: 'Email orang tua, laporan perkembangan siswa, pengumuman, dan catatan.',
-        workflowTitle: 'Pilih → Isi Data → Buat → Edit → Simpan → Unduh',
-        workflowDesc: 'Alur kerja AI terstruktur untuk guru—bukan kotak obrolan acak.',
-        perMonth: '/bln',
-        freeDesc: '5 generasi AI/hari • Fitur dasar',
-        proDesc: '100 generasi AI/bln • Ekspor PDF & DOCX',
-        schoolDesc: '5 akun guru • Workspace bersama',
-        footerNote: 'Pratinjau UI Tahap 1B • Backend & AI belum terhubung.',
-        navDashboard: 'Beranda',
-        navAssistant: 'Asisten AI',
-        navStudiosGroup: 'Studio AI',
-        navLesson: 'Perencanaan Kelas',
-        navMaterials: 'Bahan Ajar',
-        navAssessment: 'Asesmen',
-        navProductivity: 'Produktivitas',
-        navWorkspaceGroup: 'Workspace',
-        navDocuments: 'Dokumen Saya',
-        navSettings: 'Pengaturan',
-        planPreview: 'Paket Gratis (Pratinjau)',
-        backLanding: 'Kembali ke Beranda Utama',
-        statusBadge: 'Hanya UI Tahap 1B',
-        bannerTitle: 'Status Pengembangan:',
-        bannerText: 'Baru pratinjau tampilan. Generasi AI langsung, penyimpanan database, dan pembayaran belum aktif.',
-        welcomeTitle: 'Selamat Datang di TEACHERFLOW AI',
-        welcomeDesc: 'Administrasi Ringkas, Mengajar Lebih Fokus. Pilih studio di bawah untuk melihat tata letak.',
-        exploreBtn: 'Buka Studio Perencanaan',
-        statQuota: 'KUOTA AI HARIAN',
-        statDocs: 'DOKUMEN TERSIMPAN',
-        statSub: 'LANGGANAN',
-        statMode: 'MODE WORKSPACE',
-        previewVal: 'Pratinjau',
-        quickAccess: 'Akses Cepat — Studio Utama',
-        toolsCount: 'fitur terstruktur',
-        recentTitle: 'Aktivitas Terbaru',
-        recentEmpty: 'Belum ada dokumen tersimpan. Penyimpanan database akan ditambahkan pada tahap berikutnya.',
-        uiReady: 'UI Siap',
-        disabledBtn: 'Menunggu Backend'
-      }
-    };
+    const SUPABASE_URL = 'https://cfgxpecnrolegqkuhrvr.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_vQVi59xYlzQQPAU-rNpnkg_PjF4Szeg';
 
-    const pageTitles = {
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.startsWith('TEMPEL_');
+
+    const supabaseClient = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const i18n = {
       en: {
-        dashboard: 'Dashboard',
-        assistant: 'AI Assistant',
-        lesson: 'Lesson Planning Studio',
-        materials: 'Teaching Material Studio',
-        assessment: 'Assessment Studio',
-        productivity: 'Teacher Productivity Studio',
-        documents: 'My Documents',
-        settings: 'Settings'
+        signIn: 'Sign In', getStarted: 'Get Started', stage2Badge: 'Stage 2 • Supabase Authentication',
+        heroTitleA: 'Less Admin.', heroTitleB: 'More Teaching.',
+        heroSubtitle: 'Your Complete AI Teaching Workspace. Plan lessons, create worksheets, build assessments, and manage teacher admin.',
+        createAccount: 'Create Free Account', signInWorkspace: 'Sign In to Workspace',
+        backLanding: 'Back to Landing', labelName: 'Full Name', labelEmail: 'Email Address',
+        labelPassword: 'Password', linkRegister: 'Create account', linkLogin: 'Sign in',
+        linkRecovery: 'Forgot password?', navDashboard: 'Dashboard', navSettings: 'Settings',
+        signOut: 'Sign Out', authLoginTitle: 'Sign In', authLoginSub: 'Access your teaching workspace.',
+        authRegTitle: 'Create Teacher Account', authRegSub: 'Register to save your profile.',
+        authRecTitle: 'Reset Password', authRecSub: 'We will send a reset link to your email.',
+        btnLogin: 'Sign In', btnRegister: 'Create Account', btnRecovery: 'Send Reset Link',
+        welcome: 'Welcome back,', stage2Note: 'Authentication is active. AI Engine (Stage 3) is not connected yet.',
+        profileTitle: 'Teacher Profile', schoolLabel: 'School Name', saveProfile: 'Save Profile', saved: 'Saved!'
       },
       id: {
-        dashboard: 'Beranda',
-        assistant: 'Asisten AI',
-        lesson: 'Studio Perencanaan Pembelajaran',
-        materials: 'Studio Bahan Ajar',
-        assessment: 'Studio Asesmen',
-        productivity: 'Studio Produktivitas Guru',
-        documents: 'Dokumen Saya',
-        settings: 'Pengaturan'
+        signIn: 'Masuk', getStarted: 'Mulai', stage2Badge: 'Tahap 2 • Autentikasi Supabase',
+        heroTitleA: 'Administrasi Ringkas.', heroTitleB: 'Mengajar Lebih Fokus.',
+        heroSubtitle: 'Workspace AI lengkap untuk guru. Susun rencana belajar, LKPD, asesmen, dan administrasi.',
+        createAccount: 'Buat Akun Gratis', signInWorkspace: 'Masuk ke Workspace',
+        backLanding: 'Kembali ke Beranda', labelName: 'Nama Lengkap', labelEmail: 'Alamat Email',
+        labelPassword: 'Kata Sandi', linkRegister: 'Buat akun', linkLogin: 'Masuk',
+        linkRecovery: 'Lupa kata sandi?', navDashboard: 'Beranda', navSettings: 'Pengaturan',
+        signOut: 'Keluar', authLoginTitle: 'Masuk', authLoginSub: 'Akses workspace mengajar Anda.',
+        authRegTitle: 'Buat Akun Guru', authRegSub: 'Daftar untuk menyimpan profil Anda.',
+        authRecTitle: 'Reset Kata Sandi', authRecSub: 'Tautan pemulihan akan dikirim ke email Anda.',
+        btnLogin: 'Masuk', btnRegister: 'Buat Akun', btnRecovery: 'Kirim Tautan Reset',
+        welcome: 'Selamat datang kembali,', stage2Note: 'Autentikasi sudah aktif. Mesin AI (Tahap 3) belum terhubung.',
+        profileTitle: 'Profil Guru', schoolLabel: 'Nama Sekolah', saveProfile: 'Simpan Profil', saved: 'Tersimpan!'
       }
     };
 
     let currentLang = localStorage.getItem('tf_lang') || 'en';
+    let authMode = 'login';
     let currentPage = 'dashboard';
+    let currentSession = null;
+    let currentProfile = null;
 
     function setLanguage(lang) {
       currentLang = lang;
       localStorage.setItem('tf_lang', lang);
-      document.documentElement.lang = lang;
-
-      // Update toggle buttons
-      const setBtn = (id, active) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = active
-          ? 'px-2.5 py-1 rounded-md bg-navy text-white transition'
-          : 'px-2.5 py-1 rounded-md text-slate-600 hover:text-navy transition';
-      };
-      setBtn('lang-en-landing', lang === 'en');
-      setBtn('lang-id-landing', lang === 'id');
-      setBtn('lang-en-ws', lang === 'en');
-      setBtn('lang-id-ws', lang === 'id');
-
-      // Translate static elements
+      ['landing', 'auth', 'ws'].forEach(scope => {
+        const enBtn = document.getElementById(`lang-en-${scope}`);
+        const idBtn = document.getElementById(`lang-id-${scope}`);
+        if (enBtn) enBtn.className = `px-2 py-0.5 rounded ${lang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}`;
+        if (idBtn) idBtn.className = `px-2 py-0.5 rounded ${lang === 'id' ? 'bg-navy text-white' : 'text-slate-600'}`;
+      });
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.dataset.i18n;
-        if (translations[lang][key]) {
-          el.textContent = translations[lang][key];
-        }
+        const k = el.dataset.i18n;
+        if (i18n[lang][k]) el.textContent = i18n[lang][k];
       });
-
-      navigate(currentPage);
+      switchAuthMode(authMode);
+      if (currentSession) navigate(currentPage);
     }
 
-    function openWorkspace(page = 'dashboard') {
-      document.getElementById('landing-view').classList.add('hidden-view');
-      document.getElementById('workspace-view').classList.remove('hidden-view');
-      navigate(page);
-      window.scrollTo(0, 0);
-    }
-
-    function backToLanding() {
-      document.getElementById('workspace-view').classList.add('hidden-view');
-      document.getElementById('landing-view').classList.remove('hidden-view');
-      window.scrollTo(0, 0);
-    }
-
-    function toggleMobileSidebar() {
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebar-overlay');
-      sb.classList.toggle('-translate-x-full');
-      ov.classList.toggle('hidden');
-    }
-
-    function bannerHtml() {
-      const t = translations[currentLang];
-      return `
-        <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3">
-          <i data-lucide="construction" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
-          <div class="text-sm text-amber-900">
-            <span class="font-bold">${t.bannerTitle}</span> ${t.bannerText}
-          </div>
-        </div>
-      `;
-    }
-
-    function studioCardsHtml(items) {
-      const t = translations[currentLang];
-      return `
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          ${items.map(item => `
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between mb-3">
-                  <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center">
-                    <i data-lucide="${item.icon}" class="w-5 h-5"></i>
-                  </div>
-                  <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">${t.uiReady}</span>
-                </div>
-                <h3 class="font-bold text-navy">${item.name}</h3>
-                <p class="text-sm text-slate-500 mt-1">${item.desc}</p>
-              </div>
-              <button disabled class="mt-4 w-full py-2 rounded-lg bg-slate-100 text-slate-400 text-sm font-semibold cursor-not-allowed">
-                ${t.disabledBtn}
-              </button>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function navigate(page) {
-      currentPage = page;
-      const t = translations[currentLang];
-
-      document.querySelectorAll('.sidebar-link').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.page === page);
+    function showView(id) {
+      ['landing-view', 'auth-view', 'workspace-view'].forEach(v => {
+        document.getElementById(v).classList.toggle('hidden-view', v !== id);
       });
-      document.getElementById('topbar-title').textContent = pageTitles[currentLang][page] || 'Dashboard';
-
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebar-overlay');
-      if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
-        sb.classList.add('-translate-x-full');
-        ov.classList.add('hidden');
-      }
-
-      const content = document.getElementById('workspace-content');
-
-      if (page === 'dashboard') {
-        content.innerHTML = `
-          ${bannerHtml()}
-          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 class="text-2xl font-extrabold">${t.welcomeTitle}</h2>
-              <p class="text-slate-300 mt-1">${t.welcomeDesc}</p>
-            </div>
-            <button onclick="navigate('lesson')" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark font-semibold text-sm transition shrink-0">
-              ${t.exploreBtn}
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200">
-              <div class="text-xs font-semibold text-slate-500 uppercase">${t.statQuota}</div>
-              <div class="text-2xl font-extrabold text-navy mt-1">0 / 5</div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200">
-              <div class="text-xs font-semibold text-slate-500 uppercase">${t.statDocs}</div>
-              <div class="text-2xl font-extrabold text-navy mt-1">0</div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200">
-              <div class="text-xs font-semibold text-slate-500 uppercase">${t.statSub}</div>
-              <div class="text-2xl font-extrabold text-tealaccent mt-1">Free</div>
-            </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200">
-              <div class="text-xs font-semibold text-slate-500 uppercase">${t.statMode}</div>
-              <div class="text-2xl font-extrabold text-navy mt-1">${t.previewVal}</div>
-            </div>
-          </div>
-
-          <h3 class="text-lg font-bold text-navy mb-4">${t.quickAccess}</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <button onclick="navigate('lesson')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary transition">
-              <i data-lucide="book-open" class="w-6 h-6 text-primary mb-3"></i>
-              <div class="font-bold text-navy">${t.navLesson}</div>
-              <div class="text-xs text-slate-500 mt-1">8 ${t.toolsCount}</div>
-            </button>
-            <button onclick="navigate('materials')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary transition">
-              <i data-lucide="file-text" class="w-6 h-6 text-tealaccent mb-3"></i>
-              <div class="font-bold text-navy">${t.navMaterials}</div>
-              <div class="text-xs text-slate-500 mt-1">8 ${t.toolsCount}</div>
-            </button>
-            <button onclick="navigate('assessment')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary transition">
-              <i data-lucide="check-square" class="w-6 h-6 text-indigo-600 mb-3"></i>
-              <div class="font-bold text-navy">${t.navAssessment}</div>
-              <div class="text-xs text-slate-500 mt-1">9 ${t.toolsCount}</div>
-            </button>
-            <button onclick="navigate('productivity')" class="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary transition">
-              <i data-lucide="briefcase" class="w-6 h-6 text-navy mb-3"></i>
-              <div class="font-bold text-navy">${t.navProductivity}</div>
-              <div class="text-xs text-slate-500 mt-1">8 ${t.toolsCount}</div>
-            </button>
-          </div>
-
-          <div class="bg-white p-6 rounded-2xl border border-slate-200">
-            <h3 class="text-base font-bold text-navy mb-2">${t.recentTitle}</h3>
-            <p class="text-sm text-slate-500">${t.recentEmpty}</p>
-          </div>
-        `;
-      } else if (page === 'lesson') {
-        const items = currentLang === 'id'
-          ? [
-              { name: 'AI Lesson Planner', icon: 'book-open', desc: 'Rencana pembelajaran lengkap siap pakai.' },
-              { name: 'Learning Objectives Generator', icon: 'target', desc: 'Tujuan pembelajaran terukur.' },
-              { name: 'Curriculum Alignment', icon: 'layers', desc: 'Penyelarasan capaian pembelajaran.' },
-              { name: 'Daily & Weekly Planner', icon: 'calendar', desc: 'Jadwal harian dan mingguan.' },
-              { name: 'Differentiated Planner', icon: 'users', desc: 'Penyesuaian tingkat kemampuan siswa.' },
-              { name: 'Lesson Reflection', icon: 'pen-tool', desc: 'Refleksi setelah mengajar.' }
-            ]
-          : [
-              { name: 'AI Lesson Planner', icon: 'book-open', desc: 'Complete structured lesson plan.' },
-              { name: 'Learning Objectives Generator', icon: 'target', desc: 'Measurable learning goals.' },
-              { name: 'Curriculum Alignment', icon: 'layers', desc: 'Standards alignment helper.' },
-              { name: 'Daily & Weekly Planner', icon: 'calendar', desc: 'Daily and weekly schedules.' },
-              { name: 'Differentiated Planner', icon: 'users', desc: 'Support, core & extension tiers.' },
-              { name: 'Lesson Reflection', icon: 'pen-tool', desc: 'Post-lesson reflection notes.' }
-            ];
-        content.innerHTML = `${bannerHtml()}<h2 class="text-2xl font-extrabold text-navy mb-5">${pageTitles[currentLang].lesson}</h2>${studioCardsHtml(items)}`;
-      } else if (page === 'materials') {
-        const items = [
-          { name: 'Worksheet Generator', icon: 'file-text', desc: currentLang === 'id' ? 'Lembar kerja siswa (LKPD).' : 'Structured student worksheets.' },
-          { name: 'Reading Passage', icon: 'book', desc: currentLang === 'id' ? 'Teks bacaan & pemahaman.' : 'Level-appropriate passages.' },
-          { name: 'Study Guide', icon: 'bookmark', desc: currentLang === 'id' ? 'Ringkasan materi ujian.' : 'Exam review sheets.' },
-          { name: 'Vocabulary Builder', icon: 'list', desc: currentLang === 'id' ? 'Daftar istilah & contoh.' : 'Key terms & context.' }
-        ];
-        content.innerHTML = `${bannerHtml()}<h2 class="text-2xl font-extrabold text-navy mb-5">${pageTitles[currentLang].materials}</h2>${studioCardsHtml(items)}`;
-      } else if (page === 'assessment') {
-        const items = [
-          { name: 'Quiz Generator', icon: 'check-square', desc: currentLang === 'id' ? 'Kuis & pilihan ganda.' : 'Quizzes & MCQs.' },
-          { name: 'Answer Key & Explanation', icon: 'key', desc: currentLang === 'id' ? 'Kunci jawaban & pembahasan.' : 'Keys & step-by-step explanations.' },
-          { name: 'Rubric Generator', icon: 'table', desc: currentLang === 'id' ? 'Rubrik penilaian terukur.' : 'Multi-level grading rubrics.' },
-          { name: 'Essay Feedback', icon: 'message-square-text', desc: currentLang === 'id' ? 'Umpan balik tugas esai.' : 'Constructive essay notes.' }
-        ];
-        content.innerHTML = `${bannerHtml()}<h2 class="text-2xl font-extrabold text-navy mb-5">${pageTitles[currentLang].assessment}</h2>${studioCardsHtml(items)}`;
-      } else if (page === 'productivity') {
-        const items = [
-          { name: 'Parent Email Assistant', icon: 'mail', desc: currentLang === 'id' ? 'Email sopan untuk orang tua.' : 'Clear emails for parents.' },
-          { name: 'Progress Report', icon: 'clipboard-list', desc: currentLang === 'id' ? 'Catatan perkembangan siswa.' : 'Student progress summaries.' },
-          { name: 'Meeting Notes', icon: 'users', desc: currentLang === 'id' ? 'Ringkasan rapat guru.' : 'Actionable meeting notes.' }
-        ];
-        content.innerHTML = `${bannerHtml()}<h2 class="text-2xl font-extrabold text-navy mb-5">${pageTitles[currentLang].productivity}</h2>${studioCardsHtml(items)}`;
-      } else {
-        content.innerHTML = `
-          ${bannerHtml()}
-          <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center max-w-xl mx-auto">
-            <h2 class="text-xl font-bold text-navy">${pageTitles[currentLang][page]}</h2>
-            <p class="text-sm text-slate-500 mt-2">${t.recentEmpty}</p>
-          </div>
-        `;
-      }
-
       lucide.createIcons();
     }
 
-    // Init
+    function backToLanding() { showView('landing-view'); }
+    function handleGetStarted() {
+      if (currentSession) { showView('workspace-view'); navigate('dashboard'); }
+      else openAuth('register');
+    }
+    function openAuth(mode = 'login') { switchAuthMode(mode); showView('auth-view'); }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const t = i18n[currentLang];
+      const title = document.getElementById('auth-title');
+      const sub = document.getElementById('auth-subtitle');
+      const btn = document.getElementById('auth-submit-btn');
+      const nameField = document.getElementById('field-fullname');
+      const passField = document.getElementById('field-password');
+      const passInput = document.getElementById('auth-password');
+
+      if (mode === 'register') {
+        title.textContent = t.authRegTitle; sub.textContent = t.authRegSub; btn.textContent = t.btnRegister;
+        nameField.classList.remove('hidden'); passField.classList.remove('hidden'); passInput.required = true;
+      } else if (mode === 'recovery') {
+        title.textContent = t.authRecTitle; sub.textContent = t.authRecSub; btn.textContent = t.btnRecovery;
+        nameField.classList.add('hidden'); passField.classList.add('hidden'); passInput.required = false;
+      } else {
+        title.textContent = t.authLoginTitle; sub.textContent = t.authLoginSub; btn.textContent = t.btnLogin;
+        nameField.classList.add('hidden'); passField.classList.remove('hidden'); passInput.required = true;
+      }
+    }
+
+    function showAlert(msg, isErr = true) {
+      const box = document.getElementById('auth-alert');
+      box.textContent = msg;
+      box.className = `mt-4 p-3 rounded-xl text-xs font-medium border ${
+        isErr ? 'bg-red-50 text-red-700 border-red-200' : 'bg-teal-50 text-teal-800 border-teal-200'
+      }`;
+      box.classList.remove('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!isSupabaseConfigured) {
+        showAlert(currentLang === 'id' ? 'SUPABASE_ANON_KEY belum diisi di index.html.' : 'SUPABASE_ANON_KEY is not configured yet.');
+        return;
+      }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const full_name = document.getElementById('auth-fullname').value.trim();
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+
+      try {
+        if (authMode === 'register') {
+          const { error } = await supabaseClient.auth.signUp({
+            email, password,
+            options: { data: { full_name }, emailRedirectTo: window.location.origin + window.location.pathname }
+          });
+          if (error) throw error;
+          showAlert(currentLang === 'id' ? 'Akun dibuat! Cek email untuk konfirmasi lalu masuk.' : 'Account created! Check email to confirm, then sign in.', false);
+        } else if (authMode === 'recovery') {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) throw error;
+          showAlert(currentLang === 'id' ? 'Email reset kata sandi telah dikirim.' : 'Password reset email sent.', false);
+        } else {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (err) {
+        showAlert(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentSession = null; currentProfile = null;
+      backToLanding();
+    }
+
+    async function loadProfile(userId) {
+      const { data } = await supabaseClient.from('profiles').select('full_name, school_name').eq('id', userId).single();
+      currentProfile = data || null;
+    }
+
+    function updateHeaderUser() {
+      const email = currentSession?.user?.email || '';
+      const label = currentProfile?.full_name || email;
+      document.getElementById('user-email-badge').textContent = email;
+      document.getElementById('user-avatar').textContent = (label || 'TF').slice(0, 2).toUpperCase();
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.toggle('hidden');
+    }
+
+    function navigate(page) {
+      if (!currentSession) { openAuth('login'); return; }
+      currentPage = page;
+      const t = i18n[currentLang];
+      document.querySelectorAll('.sidebar-link').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      document.getElementById('topbar-title').textContent = page === 'settings' ? t.navSettings : t.navDashboard;
+
+      const content = document.getElementById('workspace-content');
+      const name = currentProfile?.full_name || currentSession.user.email;
+
+      if (page === 'settings') {
+        content.innerHTML = `
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 max-w-xl">
+            <h2 class="text-xl font-bold text-navy mb-4">${t.profileTitle}</h2>
+            <form onsubmit="saveProfile(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.labelEmail}</label>
+                <input disabled value="${currentSession.user.email}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.labelName}</label>
+                <input id="pf-name" value="${currentProfile?.full_name || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.schoolLabel}</label>
+                <input id="pf-school" value="${currentProfile?.school_name || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button class="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">${t.saveProfile}</button>
+              <span id="pf-msg" class="ml-3 text-xs font-semibold text-tealaccent"></span>
+            </form>
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">${t.stage2Note}</div>
+          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8">
+            <h2 class="text-2xl font-extrabold">${t.welcome} ${name}</h2>
+            <p class="text-slate-300 mt-1">${t.stage2Note}</p>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const full_name = document.getElementById('pf-name').value.trim();
+      const school_name = document.getElementById('pf-school').value.trim();
+      const { error } = await supabaseClient.from('profiles').upsert({
+        id: currentSession.user.id, full_name, school_name, updated_at: new Date().toISOString()
+      });
+      document.getElementById('pf-msg').textContent = error ? error.message : i18n[currentLang].saved;
+      if (!error) { currentProfile = { full_name, school_name }; updateHeaderUser(); }
+    }
+
     lucide.createIcons();
     setLanguage(currentLang);
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(async (_evt, session) => {
+        currentSession = session;
+        if (session) {
+          await loadProfile(session.user.id);
+          updateHeaderUser();
+          showView('workspace-view');
+          navigate('dashboard');
+        } else {
+          currentProfile = null;
+          showView('landing-view');
+        }
+      });
+    } else {
+      showView('landing-view');
+    }
   </script>
 </body>
 </html>
