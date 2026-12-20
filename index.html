@@ -538,6 +538,7 @@
           <title>${escapeHtml(titleText)}</title>
           ${wordXml}
           <style>
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             @page WordSection1 { size: A4 portrait; margin: 2cm; }
             @page { size: A4 portrait; margin: 2cm; }
             div.WordSection1 { page: WordSection1; }
@@ -550,6 +551,62 @@
         <body><div class="WordSection1">${bodyHtml}</div></body>
         </html>
       `;
+    }
+
+    async function svgElementToPngDataUrl(svgEl) {
+      const clone = svgEl.cloneNode(true);
+      if (!clone.getAttribute('xmlns')) {
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      }
+      const vb = (clone.getAttribute('viewBox') || '0 0 420 180').split(/\s+/).map(Number);
+      const w = vb[2] || 420;
+      const h = vb[3] || 180;
+      clone.setAttribute('width', w);
+      clone.setAttribute('height', h);
+
+      const svgStr = new XMLSerializer().serializeToString(clone);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      try {
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/png');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function convertSvgsToPngHtml(htmlString) {
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = htmlString;
+      const svgs = Array.from(wrapper.querySelectorAll('svg'));
+      for (const svg of svgs) {
+        try {
+          const pngUrl = await svgElementToPngDataUrl(svg);
+          const img = document.createElement('img');
+          img.src = pngUrl;
+          img.alt = 'Diagram';
+          img.style.cssText = 'max-width:100%;width:420px;height:auto;display:block;margin:8px auto;border:1px solid #cbd5e1;';
+          svg.replaceWith(img);
+        } catch {
+          // jika konversi satu svg gagal, biarkan apa adanya
+        }
+      }
+      return wrapper.innerHTML;
     }
 
     async function init() {
@@ -676,12 +733,13 @@
       navigator.clipboard?.writeText(text);
     }
 
-    function exportAIWord() {
+    async function exportAIWord() {
       saveIdentity();
       const raw = lastGeneratedText || '';
       if (!raw || raw === '-') return;
       const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
-      const bodyHtml = buildHeaderBlock() + markdownToHtml(applyIdentityToMarkdown(raw)) + buildSignatureBlock();
+      const contentHtml = await convertSvgsToPngHtml(markdownToHtml(applyIdentityToMarkdown(raw)));
+      const bodyHtml = buildHeaderBlock() + contentHtml + buildSignatureBlock();
       const blob = new Blob(['\ufeff', buildDocumentHtml(subject, bodyHtml, true)], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -691,12 +749,13 @@
       URL.revokeObjectURL(url);
     }
 
-    function exportAIPDF() {
+    async function exportAIPDF() {
       saveIdentity();
       const raw = lastGeneratedText || '';
       if (!raw || raw === '-') return;
       const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
-      const bodyHtml = buildHeaderBlock() + markdownToHtml(applyIdentityToMarkdown(raw)) + buildSignatureBlock();
+      const contentHtml = await convertSvgsToPngHtml(markdownToHtml(applyIdentityToMarkdown(raw)));
+      const bodyHtml = buildHeaderBlock() + contentHtml + buildSignatureBlock();
       const win = window.open('', '_blank');
       if (!win) return;
       win.document.write(buildDocumentHtml(subject, bodyHtml, false));
