@@ -37,7 +37,6 @@
     let historyItems = [];
     let lastGeneratedText = '';
 
-    // Simpan identitas agar tidak perlu ketik ulang tiap buka aplikasi
     let docIdentity = JSON.parse(localStorage.getItem('tf_identity') || '{}');
     function getIdentityValue(key, fallback = '') {
       return docIdentity[key] || fallback;
@@ -149,18 +148,26 @@
     }
 
     function formatMathReadable(expr) {
-      return expr
+      return String(expr || '')
+        .replace(/\\boxed\{([^}]+)\}/g, '[$1]')
+        .replace(/\\text\s*\{([^}]+)\}/g, '$1')
+        .replace(/\\text\s+/g, '')
+        .replace(/\\left|\\right/g, '')
+        .replace(/\\times/g, '×')
+        .replace(/\\sum/g, '∑')
         .replace(/\\tan/g, 'tan')
         .replace(/\\sin/g, 'sin')
         .replace(/\\cos/g, 'cos')
-        .replace(/\\theta/g, 'θ')
+        .replace(/\\theta|\\vartheta/g, 'θ')
         .replace(/\\alpha/g, 'α')
         .replace(/\\Sigma/g, 'Σ')
         .replace(/\\vec\{([^}]+)\}/g, '$1⃗')
         .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
         .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1 / $2)')
+        .replace(/\^_1|\^-1/g, '⁻¹')
         .replace(/\^2/g, '²')
         .replace(/\^\\circ/g, '°')
+        .replace(/~/g, ' ')
         .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>')
         .replace(/[{}]/g, '');
     }
@@ -260,26 +267,40 @@
       const roleRight = currentLang === 'id' ? 'Guru Mata Pelajaran' : 'Subject Teacher';
 
       return `
-        <table style="width:100%;margin-top:36px;border-collapse:collapse;font-size:11pt;color:#101B36;">
-          <tr>
-            <td style="width:50%;vertical-align:top;text-align:center;padding:8px;">
-              ${labelLeft}<br/>
-              <strong>${roleLeft}</strong><br/><br/><br/><br/>
-              <span style="text-decoration:underline;font-weight:700;">${escapeHtml(id.principal || '........................................')}</span><br/>
-              ${id.principalNip ? `NIP. ${escapeHtml(id.principalNip)}` : 'NIP. ............................'}
-            </td>
-            <td style="width:50%;vertical-align:top;text-align:center;padding:8px;">
-              ${escapeHtml(cityDate)}<br/>
-              <strong>${roleRight}</strong><br/><br/><br/><br/>
-              <span style="text-decoration:underline;font-weight:700;">${escapeHtml(id.teacher || '........................................')}</span><br/>
-              ${id.teacherNip ? `NIP. ${escapeHtml(id.teacherNip)}` : 'NIP. ............................'}
-            </td>
-          </tr>
-        </table>
+        <div style="page-break-inside:avoid;break-inside:avoid;margin-top:32px;width:100%;">
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.35;color:#101B36;">
+            <tr>
+              <td style="width:50%;vertical-align:top;text-align:center;padding:0 16px;">
+                <div style="min-height:36px;">${labelLeft}<br/><strong>${roleLeft}</strong></div>
+                <div style="height:72px;"></div>
+                <div style="border-bottom:1px solid #101B36;display:inline-block;min-width:210px;padding-bottom:2px;font-weight:700;">
+                  ${escapeHtml(id.principal || '........................................')}
+                </div>
+                <div style="margin-top:3px;font-size:10pt;color:#334155;">
+                  ${id.principalNip ? `NIP. ${escapeHtml(id.principalNip)}` : 'NIP. ............................'}
+                </div>
+              </td>
+              <td style="width:50%;vertical-align:top;text-align:center;padding:0 16px;">
+                <div style="min-height:36px;">${escapeHtml(cityDate)}<br/><strong>${roleRight}</strong></div>
+                <div style="height:72px;"></div>
+                <div style="border-bottom:1px solid #101B36;display:inline-block;min-width:210px;padding-bottom:2px;font-weight:700;">
+                  ${escapeHtml(id.teacher || '........................................')}
+                </div>
+                <div style="margin-top:3px;font-size:10pt;color:#334155;">
+                  ${id.teacherNip ? `NIP. ${escapeHtml(id.teacherNip)}` : 'NIP. ............................'}
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
       `;
     }
 
-    function buildPrintDocumentHtml(titleText, bodyHtml) {
+    function buildDocumentHtml(titleText, bodyHtml, includeWordXml = false) {
+      const wordXml = includeWordXml
+        ? `<xml><w:wordDocument><w:view>print</w:view><w:doNotOptimizeForBrowser/></w:wordDocument></xml>`
+        : '';
+
       return `
         <html xmlns:o='urn:schemas-microsoft-com:office:office'
               xmlns:w='urn:schemas-microsoft-com:office:word'
@@ -287,13 +308,7 @@
         <head>
           <meta charset='utf-8'>
           <title>${escapeHtml(titleText)}</title>
-          <xml>
-            <w:wordDocument>
-              <w:view>print</w:view>
-              <w:zoom>100</w:zoom>
-              <w:doNotOptimizeForBrowser/>
-            </w:wordDocument>
-          </xml>
+          ${wordXml}
           <style>
             @page {
               size: A4 portrait;
@@ -485,7 +500,7 @@
         markdownToHtml(applyIdentityToMarkdown(raw)) +
         buildSignatureBlock();
 
-      const fullDoc = buildPrintDocumentHtml(subject, bodyHtml);
+      const fullDoc = buildDocumentHtml(subject, bodyHtml, true);
       const blob = new Blob(['\ufeff', fullDoc], {
         type: 'application/msword;charset=utf-8',
       });
@@ -509,7 +524,7 @@
 
       const win = window.open('', '_blank');
       if (!win) return;
-      win.document.write(buildPrintDocumentHtml(subject, bodyHtml));
+      win.document.write(buildDocumentHtml(subject, bodyHtml, false));
       win.document.close();
       win.onload = () => {
         win.focus();
