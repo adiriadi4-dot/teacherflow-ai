@@ -1,636 +1,478 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEACHERFLOW AI — Less Admin. More Teaching.</title>
-  <meta name="description" content="Your Complete AI Teaching Workspace." />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
+  <title>TEACHERFLOW AI — Studio Mengajar</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             navy: '#101B36',
-            primary: '#3467EB',
-            'primary-dark': '#2552C7',
-            lightbg: '#F5F7FC',
-            tealaccent: '#0F766E',
+            primary: '#2563EB',
           },
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-        }
-      }
-    }
+        },
+      },
+    };
   </script>
-
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', sans-serif; background-color: #F5F7FC; color: #101B36; }
-    .hidden-view { display: none !important; }
-    .sidebar-link.active {
-      background-color: rgba(52, 103, 235, 0.16);
-      color: #FFFFFF;
-      border-left: 3px solid #3467EB;
-    }
-    .sidebar-link { border-left: 3px solid transparent; }
-  </style>
 </head>
-<body class="antialiased">
-
-  <!-- VIEW 1: LANDING PAGE -->
-  <div id="landing-view">
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-navy flex items-center justify-center text-white shrink-0">
-            <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
-          </div>
-          <span class="text-base sm:text-lg font-extrabold tracking-tight text-navy truncate">
-            TEACHERFLOW <span class="text-primary">AI</span>
-          </span>
-        </div>
-
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
-            <button id="lang-en-landing" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md bg-navy text-white">EN</button>
-            <button id="lang-id-landing" onclick="setLanguage('id')" class="px-2.5 py-1 rounded-md text-slate-600">ID</button>
-          </div>
-          <button onclick="openAuth('login')" data-i18n="signIn" class="hidden sm:inline-flex px-3.5 py-2 text-sm font-semibold text-navy hover:text-primary">
-            Sign In
-          </button>
-          <button onclick="handleGetStarted()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold">
-            <span data-i18n="getStarted">Get Started</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <section class="bg-white border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-primary text-xs font-semibold mb-6">
-          <span class="w-2 h-2 rounded-full bg-tealaccent"></span>
-          <span data-i18n="stage3Badge">Stage 3 • AI Engine Connected</span>
-        </div>
-        <h1 class="text-4xl sm:text-6xl font-extrabold text-navy tracking-tight max-w-4xl mx-auto">
-          <span data-i18n="heroTitleA">Less Admin.</span>
-          <span data-i18n="heroTitleB" class="text-primary">More Teaching.</span>
-        </h1>
-        <p data-i18n="heroSubtitle" class="mt-6 text-lg text-slate-600 max-w-2xl mx-auto">
-          Your Complete AI Teaching Workspace. Plan lessons, create worksheets, build assessments, and manage teacher admin.
-        </p>
-        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button onclick="openAuth('register')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold flex items-center justify-center gap-2">
-            <span data-i18n="createAccount">Create Free Account</span>
-            <i data-lucide="user-plus" class="w-5 h-5"></i>
-          </button>
-          <button onclick="openAuth('login')" data-i18n="signInWorkspace" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-semibold">
-            Sign In to Workspace
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- VIEW 2: AUTHENTICATION -->
-  <div id="auth-view" class="hidden-view min-h-screen flex items-center justify-center p-4 bg-lightbg">
-    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-7">
-      <div class="flex items-center justify-between mb-5">
-        <button onclick="backToLanding()" class="text-xs font-semibold text-slate-500 hover:text-navy flex items-center gap-1">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i> <span data-i18n="backLanding">Back to Landing</span>
-        </button>
-        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
-          <button id="lang-en-auth" onclick="setLanguage('en')" class="px-2 py-0.5 rounded bg-navy text-white">EN</button>
-          <button id="lang-id-auth" onclick="setLanguage('id')" class="px-2 py-0.5 rounded text-slate-600">ID</button>
-        </div>
-      </div>
-
-      <h2 id="auth-title" class="text-2xl font-extrabold text-navy">Sign In</h2>
-      <p id="auth-subtitle" class="text-sm text-slate-500 mt-1">Access your teaching workspace.</p>
-
-      <div id="auth-alert" class="hidden mt-4 p-3 rounded-xl text-xs font-medium border"></div>
-
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-5 space-y-4">
-        <div id="field-fullname" class="hidden">
-          <label data-i18n="labelName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-          <input id="auth-fullname" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div>
-          <label data-i18n="labelEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-          <input id="auth-email" type="email" required placeholder="teacher@school.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div id="field-password">
-          <label data-i18n="labelPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input id="auth-password" type="password" minlength="6" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm">
-          Sign In
-        </button>
-      </form>
-
-      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap justify-between gap-2 text-xs">
-        <button type="button" onclick="switchAuthMode('register')" data-i18n="linkRegister" class="text-primary font-semibold hover:underline">Create account</button>
-        <button type="button" onclick="switchAuthMode('login')" data-i18n="linkLogin" class="text-slate-600 font-semibold hover:underline">Sign in</button>
-        <button type="button" onclick="switchAuthMode('recovery')" data-i18n="linkRecovery" class="text-slate-500 hover:underline">Forgot password?</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- VIEW 3: PROTECTED WORKSPACE -->
-  <div id="workspace-view" class="hidden-view min-h-screen flex bg-lightbg overflow-x-hidden">
-    <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/50 z-40 lg:hidden"></div>
-
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-navy text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
-      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
-        <button onclick="backToLanding()" class="flex items-center gap-2 text-left">
-          <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-          </div>
-          <span class="font-extrabold text-white text-sm">TEACHERFLOW <span class="text-blue-400">AI</span></span>
-        </button>
-        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <nav class="flex-1 py-4 px-3 space-y-1 text-sm font-medium overflow-y-auto">
-        <button onclick="navigate('dashboard')" data-page="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span data-i18n="navDashboard">Dashboard</span>
-        </button>
-        <button onclick="navigate('studio')" data-page="studio" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
-          <i data-lucide="wand-2" class="w-4 h-4"></i> <span data-i18n="navStudio">AI Studio</span>
-        </button>
-        <button onclick="navigate('history')" data-page="history" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
-          <i data-lucide="history" class="w-4 h-4"></i> <span data-i18n="navHistory">History</span>
-        </button>
-        <button onclick="navigate('settings')" data-page="settings" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
-          <i data-lucide="settings" class="w-4 h-4"></i> <span data-i18n="navSettings">Settings</span>
-        </button>
-      </nav>
-
-      <div class="p-4 border-t border-white/10">
-        <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-lg bg-white/5 hover:bg-red-500/20 text-slate-200 text-xs font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="log-out" class="w-4 h-4"></i> <span data-i18n="signOut">Sign Out</span>
-        </button>
-      </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-navy">
-            <i data-lucide="menu" class="w-5 h-5"></i>
-          </button>
-          <h1 id="topbar-title" class="text-base sm:text-lg font-bold text-navy truncate">Dashboard</h1>
-        </div>
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <span id="quota-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-primary text-xs font-semibold border border-blue-200">
-            Quota: -/5
-          </span>
-          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
-            <button id="lang-en-ws" onclick="setLanguage('en')" class="px-2 py-1 rounded-md bg-navy text-white">EN</button>
-            <button id="lang-id-ws" onclick="setLanguage('id')" class="px-2 py-1 rounded-md text-slate-600">ID</button>
-          </div>
-          <span id="user-email-badge" class="hidden md:inline-block text-xs text-slate-600"></span>
-          <div id="user-avatar" class="w-9 h-9 rounded-full bg-navy text-white flex items-center justify-center font-bold text-xs">TF</div>
-        </div>
-      </header>
-
-      <main id="workspace-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"></main>
-    </div>
-  </div>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <div id="app"></div>
 
   <script>
     const SUPABASE_URL = 'https://cfgxpecnrolegqkuhrvr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_vQVi59xYlzQQPAU-rNpnkg_PjF4Szeg';
     const EDGE_FUNCTION_SLUG = 'rapid-processor';
-    const FREE_DAILY_LIMIT = 5;
 
-    const isSupabaseConfigured =
-      SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.startsWith('TEMPEL_');
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const supabaseClient = isSupabaseConfigured
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
-
-    const i18n = {
-      en: {
-        signIn: 'Sign In', getStarted: 'Get Started', stage3Badge: 'Stage 3 • AI Engine Connected',
-        heroTitleA: 'Less Admin.', heroTitleB: 'More Teaching.',
-        heroSubtitle: 'Your Complete AI Teaching Workspace. Plan lessons, create worksheets, build assessments, and manage teacher admin.',
-        createAccount: 'Create Free Account', signInWorkspace: 'Sign In to Workspace',
-        backLanding: 'Back to Landing', labelName: 'Full Name', labelEmail: 'Email Address',
-        labelPassword: 'Password', linkRegister: 'Create account', linkLogin: 'Sign in',
-        linkRecovery: 'Forgot password?', navDashboard: 'Dashboard', navStudio: 'AI Studio',
-        navHistory: 'History', navSettings: 'Settings', signOut: 'Sign Out',
-        authLoginTitle: 'Sign In', authLoginSub: 'Access your teaching workspace.',
-        authRegTitle: 'Create Teacher Account', authRegSub: 'Register to save your profile.',
-        authRecTitle: 'Reset Password', authRecSub: 'We will send a reset link to your email.',
-        btnLogin: 'Sign In', btnRegister: 'Create Account', btnRecovery: 'Send Reset Link',
-        welcome: 'Welcome back,', openStudio: 'Open AI Studio',
-        studioTitle: 'AI Teaching Studio', moduleLabel: 'Module Type',
-        subjectLabel: 'Subject', gradeLabel: 'Grade Level', topicLabel: 'Topic / Learning Objective',
-        generateBtn: 'Generate with AI', generating: 'Generating...', copyBtn: 'Copy Result',
-        copied: 'Copied!', historyTitle: 'Generation History', noHistory: 'No generations yet.',
-        profileTitle: 'Teacher Profile', schoolLabel: 'School Name', saveProfile: 'Save Profile', saved: 'Saved!',
-        quotaPrefix: 'Daily Quota'
-      },
-      id: {
-        signIn: 'Masuk', getStarted: 'Mulai', stage3Badge: 'Tahap 3 • Mesin AI Terhubung',
-        heroTitleA: 'Administrasi Ringkas.', heroTitleB: 'Mengajar Lebih Fokus.',
-        heroSubtitle: 'Workspace AI lengkap untuk guru. Susun rencana belajar, LKPD, asesmen, dan administrasi.',
-        createAccount: 'Buat Akun Gratis', signInWorkspace: 'Masuk ke Workspace',
-        backLanding: 'Kembali ke Beranda', labelName: 'Nama Lengkap', labelEmail: 'Alamat Email',
-        labelPassword: 'Kata Sandi', linkRegister: 'Buat akun', linkLogin: 'Masuk',
-        linkRecovery: 'Lupa kata sandi?', navDashboard: 'Beranda', navStudio: 'Studio AI',
-        navHistory: 'Riwayat', navSettings: 'Pengaturan', signOut: 'Keluar',
-        authLoginTitle: 'Masuk', authLoginSub: 'Akses workspace mengajar Anda.',
-        authRegTitle: 'Buat Akun Guru', authRegSub: 'Daftar untuk menyimpan profil Anda.',
-        authRecTitle: 'Reset Kata Sandi', authRecSub: 'Tautan pemulihan akan dikirim ke email Anda.',
-        btnLogin: 'Masuk', btnRegister: 'Buat Akun', btnRecovery: 'Kirim Tautan Reset',
-        welcome: 'Selamat datang kembali,', openStudio: 'Buka Studio AI',
-        studioTitle: 'Studio Mengajar AI', moduleLabel: 'Jenis Modul',
-        subjectLabel: 'Mata Pelajaran', gradeLabel: 'Jenjang / Kelas', topicLabel: 'Topik / Tujuan Pembelajaran',
-        generateBtn: 'Buat dengan AI', generating: 'Memproses...', copyBtn: 'Salin Hasil',
-        copied: 'Tersalin!', historyTitle: 'Riwayat Hasil AI', noHistory: 'Belum ada riwayat generasi.',
-        profileTitle: 'Profil Guru', schoolLabel: 'Nama Sekolah', saveProfile: 'Simpan Profil', saved: 'Tersimpan!',
-        quotaPrefix: 'Kuota Harian'
-      }
-    };
-
-    let currentLang = localStorage.getItem('tf_lang') || 'en';
-    let authMode = 'login';
-    let currentPage = 'dashboard';
+    let currentLang = localStorage.getItem('tf_lang') || 'id';
+    let currentPage = 'studio';
     let currentSession = null;
     let currentProfile = null;
-    let currentQuotaUsed = 0;
+    let currentUsage = { used: 0, limit: 5 };
+    let historyItems = [];
+    let lastGeneratedText = '';
 
-    function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('tf_lang', lang);
-      ['landing', 'auth', 'ws'].forEach(scope => {
-        const enBtn = document.getElementById(`lang-en-${scope}`);
-        const idBtn = document.getElementById(`lang-id-${scope}`);
-        if (enBtn) enBtn.className = `px-2 py-0.5 rounded ${lang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}`;
-        if (idBtn) idBtn.className = `px-2 py-0.5 rounded ${lang === 'id' ? 'bg-navy text-white' : 'text-slate-600'}`;
-      });
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.dataset.i18n;
-        if (i18n[lang][k]) el.textContent = i18n[lang][k];
-      });
-      switchAuthMode(authMode);
-      updateQuotaBadge();
-      if (currentSession) navigate(currentPage);
+    const I18N = {
+      id: {
+        brand: 'TEACHERFLOW AI',
+        studio: 'Studio AI',
+        history: 'Riwayat',
+        settings: 'Pengaturan',
+        logout: 'Keluar',
+        loginTitle: 'Masuk ke TEACHERFLOW AI',
+        loginSub: 'Gunakan akun Supabase Anda untuk membuat modul ajar sesuai kurikulum.',
+        email: 'Email',
+        password: 'Kata Sandi',
+        loginBtn: 'Masuk',
+        registerBtn: 'Daftar Akun',
+        studioTitle: 'Studio Mengajar AI',
+        moduleType: 'Jenis Modul',
+        curriculum: 'Kurikulum / Standar',
+        subject: 'Mata Pelajaran',
+        grade: 'Jenjang / Kelas',
+        topic: 'Topik / Tujuan Pembelajaran',
+        generateBtn: 'Buat dengan AI',
+        outputTitle: 'Output',
+        copyBtn: 'Salin Hasil',
+        wordBtn: 'Word',
+        pdfBtn: 'PDF',
+        quota: 'Kuota Hari Ini',
+        historyTitle: 'Riwayat Generasi AI',
+        noHistory: 'Belum ada riwayat tersimpan.',
+        settingsTitle: 'Pengaturan Akun & Bahasa',
+        language: 'Bahasa Antarmuka',
+        saveBtn: 'Simpan',
+      },
+      en: {
+        brand: 'TEACHERFLOW AI',
+        studio: 'AI Studio',
+        history: 'History',
+        settings: 'Settings',
+        logout: 'Sign Out',
+        loginTitle: 'Sign in to TEACHERFLOW AI',
+        loginSub: 'Sign in with your Supabase account to generate curriculum-aligned materials.',
+        email: 'Email',
+        password: 'Password',
+        loginBtn: 'Sign In',
+        registerBtn: 'Create Account',
+        studioTitle: 'AI Teaching Studio',
+        moduleType: 'Module Type',
+        curriculum: 'Curriculum / Standard',
+        subject: 'Subject',
+        grade: 'Grade / Level',
+        topic: 'Topic / Learning Objective',
+        generateBtn: 'Generate with AI',
+        outputTitle: 'Output',
+        copyBtn: 'Copy',
+        wordBtn: 'Word',
+        pdfBtn: 'PDF',
+        quota: 'Daily Quota',
+        historyTitle: 'AI Generation History',
+        noHistory: 'No saved generations yet.',
+        settingsTitle: 'Account & Language Settings',
+        language: 'Interface Language',
+        saveBtn: 'Save',
+      },
+    };
+
+    function t() {
+      return I18N[currentLang] || I18N.id;
     }
 
-    function updateQuotaBadge() {
-      const badge = document.getElementById('quota-badge');
-      if (!badge) return;
-      badge.textContent = `${i18n[currentLang].quotaPrefix}: ${currentQuotaUsed}/${FREE_DAILY_LIMIT}`;
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function showView(id) {
-      ['landing-view', 'auth-view', 'workspace-view'].forEach(v => {
-        document.getElementById(v).classList.toggle('hidden-view', v !== id);
-      });
-      lucide.createIcons();
+    function defaultCurriculumForLang(lang) {
+      return lang === 'id' ? 'kurikulum_merdeka' : 'international';
     }
 
-    function backToLanding() { showView('landing-view'); }
-    function handleGetStarted() {
-      if (currentSession) { showView('workspace-view'); navigate('dashboard'); }
-      else openAuth('register');
-    }
-    function openAuth(mode = 'login') { switchAuthMode(mode); showView('auth-view'); }
-
-    function switchAuthMode(mode) {
-      authMode = mode;
-      const t = i18n[currentLang];
-      const title = document.getElementById('auth-title');
-      const sub = document.getElementById('auth-subtitle');
-      const btn = document.getElementById('auth-submit-btn');
-      const nameField = document.getElementById('field-fullname');
-      const passField = document.getElementById('field-password');
-      const passInput = document.getElementById('auth-password');
-
-      if (mode === 'register') {
-        title.textContent = t.authRegTitle; sub.textContent = t.authRegSub; btn.textContent = t.btnRegister;
-        nameField.classList.remove('hidden'); passField.classList.remove('hidden'); passInput.required = true;
-      } else if (mode === 'recovery') {
-        title.textContent = t.authRecTitle; sub.textContent = t.authRecSub; btn.textContent = t.btnRecovery;
-        nameField.classList.add('hidden'); passField.classList.add('hidden'); passInput.required = false;
-      } else {
-        title.textContent = t.authLoginTitle; sub.textContent = t.authLoginSub; btn.textContent = t.btnLogin;
-        nameField.classList.add('hidden'); passField.classList.remove('hidden'); passInput.required = true;
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentSession = session;
+      if (currentSession) {
+        await loadUserData();
       }
+      render();
+
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        currentSession = session;
+        if (currentSession) {
+          await loadUserData();
+        } else {
+          currentProfile = null;
+          historyItems = [];
+        }
+        render();
+      });
     }
 
-    function showAlert(msg, isErr = true) {
-      const box = document.getElementById('auth-alert');
-      box.textContent = msg;
-      box.className = `mt-4 p-3 rounded-xl text-xs font-medium border ${
-        isErr ? 'bg-red-50 text-red-700 border-red-200' : 'bg-teal-50 text-teal-800 border-teal-200'
-      }`;
-      box.classList.remove('hidden');
+    async function loadUserData() {
+      const uid = currentSession.user.id;
+      const today = new Date().toISOString().slice(0, 10);
+
+      const [{ data: profile }, { data: usage }, { data: gens }] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
+        sb.from('usage_logs').select('generations_count').eq('user_id', uid).eq('usage_date', today).maybeSingle(),
+        sb.from('ai_generations').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(20),
+      ]);
+
+      currentProfile = profile || null;
+      currentUsage = { used: usage?.generations_count || 0, limit: 5 };
+      historyItems = gens || [];
     }
 
-    async function handleAuthSubmit(e) {
+    async function handleLogin(e) {
       e.preventDefault();
-      if (!isSupabaseConfigured) {
-        showAlert(currentLang === 'id' ? 'SUPABASE_ANON_KEY belum diisi di index.html.' : 'SUPABASE_ANON_KEY is not configured yet.');
-        return;
-      }
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
-      const full_name = document.getElementById('auth-fullname').value.trim();
-      const btn = document.getElementById('auth-submit-btn');
-      btn.disabled = true;
+      const errEl = document.getElementById('auth-error');
+      errEl.textContent = '';
 
-      try {
-        if (authMode === 'register') {
-          const { error } = await supabaseClient.auth.signUp({
-            email, password,
-            options: { data: { full_name }, emailRedirectTo: window.location.origin + window.location.pathname }
-          });
-          if (error) throw error;
-          showAlert(currentLang === 'id' ? 'Akun dibuat! Cek email untuk konfirmasi lalu masuk.' : 'Account created! Check email to confirm, then sign in.', false);
-        } else if (authMode === 'recovery') {
-          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-            redirectTo: window.location.origin + window.location.pathname
-          });
-          if (error) throw error;
-          showAlert(currentLang === 'id' ? 'Email reset kata sandi telah dikirim.' : 'Password reset email sent.', false);
-        } else {
-          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-        }
-      } catch (err) {
-        showAlert(err.message);
-      } finally {
-        btn.disabled = false;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) errEl.textContent = error.message;
+    }
+
+    async function handleRegister() {
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      errEl.textContent = '';
+
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) {
+        errEl.textContent = error.message;
+      } else {
+        errEl.className = 'text-xs text-emerald-600 mt-2';
+        errEl.textContent = 'Pendaftaran berhasil. Silakan cek email jika perlu konfirmasi.';
       }
     }
 
     async function handleLogout() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
-      currentSession = null; currentProfile = null; currentQuotaUsed = 0;
-      updateQuotaBadge();
-      backToLanding();
+      await sb.auth.signOut();
     }
 
-    async function loadProfile(userId) {
-      const { data } = await supabaseClient.from('profiles').select('full_name, school_name').eq('id', userId).maybeSingle();
-      currentProfile = data || null;
-    }
-
-    async function loadQuota(userId) {
-      const today = new Date().toISOString().slice(0, 10);
-      const { data } = await supabaseClient
-        .from('usage_logs')
-        .select('generations_count')
-        .eq('user_id', userId)
-        .eq('usage_date', today)
-        .maybeSingle();
-      currentQuotaUsed = data?.generations_count || 0;
-      updateQuotaBadge();
-    }
-
-    function updateHeaderUser() {
-      const email = currentSession?.user?.email || '';
-      const label = currentProfile?.full_name || email;
-      document.getElementById('user-email-badge').textContent = email;
-      document.getElementById('user-avatar').textContent = (label || 'TF').slice(0, 2).toUpperCase();
-    }
-
-    function toggleMobileSidebar() {
-      document.getElementById('sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('sidebar-overlay').classList.toggle('hidden');
-    }
-
-    async function navigate(page) {
-      if (!currentSession) { openAuth('login'); return; }
-      currentPage = page;
-      const t = i18n[currentLang];
-      document.querySelectorAll('.sidebar-link').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-
-      const titles = {
-        dashboard: t.navDashboard,
-        studio: t.navStudio,
-        history: t.navHistory,
-        settings: t.navSettings,
-      };
-      document.getElementById('topbar-title').textContent = titles[page] || t.navDashboard;
-
-      const content = document.getElementById('workspace-content');
-      const name = currentProfile?.full_name || currentSession.user.email;
-
-      if (page === 'studio') {
-        content.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <form onsubmit="handleGenerateAI(event)" class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 space-y-4 h-fit">
-              <h2 class="text-lg font-bold text-navy">${t.studioTitle}</h2>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.moduleLabel}</label>
-                <select id="ai-module" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
-                  <option value="lesson_plan">Lesson Plan / RPP</option>
-                  <option value="worksheet">Worksheet / LKPD</option>
-                  <option value="assessment">Quiz & Assessment</option>
-                  <option value="rubric">Grading Rubric</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.subjectLabel}</label>
-                <input id="ai-subject" required placeholder="Seni Budaya / Physics" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.gradeLabel}</label>
-                <input id="ai-grade" required placeholder="Grade XI / SMA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.topicLabel}</label>
-                <textarea id="ai-topic" rows="3" required placeholder="e.g. Seni Rupa Terapan & Motif Lokal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
-              </div>
-              <button id="ai-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span>${t.generateBtn}</span>
-              </button>
-              <p id="ai-error" class="text-xs text-red-600 font-medium"></p>
-            </form>
-
-            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 flex flex-col">
-              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                <h3 class="font-bold text-navy text-sm">Output</h3>
-                <button type="button" onclick="copyAIResult()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-navy">
-                  ${t.copyBtn}
-                </button>
-              </div>
-              <pre id="ai-output" class="mt-4 whitespace-pre-wrap text-sm text-slate-700 font-sans leading-relaxed min-h-[280px]">-</pre>
-            </div>
-          </div>
-        `;
-      } else if (page === 'history') {
-        content.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500">Loading...</div>`;
-        const { data, error } = await supabaseClient
-          .from('ai_generations')
-          .select('id, module_type, language, input_summary, output_text, created_at')
-          .order('created_at', { ascending: false })
-          .limit(15);
-
-        if (error) {
-          content.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-red-200 text-sm text-red-600">${error.message}</div>`;
-        } else if (!data || data.length === 0) {
-          content.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500">${t.noHistory}</div>`;
-        } else {
-          content.innerHTML = `
-            <div class="space-y-4">
-              <h2 class="text-xl font-bold text-navy">${t.historyTitle}</h2>
-              ${data.map(item => `
-                <div class="bg-white p-5 rounded-2xl border border-slate-200">
-                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-2">
-                    <span class="font-bold text-primary uppercase">${item.module_type}</span>
-                    <span>${item.input_summary || ''}</span>
-                    <span>${new Date(item.created_at).toLocaleString()}</span>
-                  </div>
-                  <pre class="whitespace-pre-wrap text-sm text-slate-700 font-sans leading-relaxed">${item.output_text}</pre>
-                </div>
-              `).join('')}
-            </div>
-          `;
-        }
-      } else if (page === 'settings') {
-        content.innerHTML = `
-          <div class="bg-white p-6 rounded-2xl border border-slate-200 max-w-xl">
-            <h2 class="text-xl font-bold text-navy mb-4">${t.profileTitle}</h2>
-            <form onsubmit="saveProfile(event)" class="space-y-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.labelEmail}</label>
-                <input disabled value="${currentSession.user.email}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.labelName}</label>
-                <input id="pf-name" value="${currentProfile?.full_name || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.schoolLabel}</label>
-                <input id="pf-school" value="${currentProfile?.school_name || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <button class="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">${t.saveProfile}</button>
-              <span id="pf-msg" class="ml-3 text-xs font-semibold text-tealaccent"></span>
-            </form>
-          </div>
-        `;
-      } else {
-        content.innerHTML = `
-          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 class="text-2xl font-extrabold">${t.welcome} ${name}</h2>
-              <p class="text-slate-300 mt-1 text-sm">${i18n[currentLang].quotaPrefix}: ${currentQuotaUsed}/${FREE_DAILY_LIMIT}</p>
-            </div>
-            <button onclick="navigate('studio')" class="px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold shrink-0">
-              ${t.openStudio}
-            </button>
-          </div>
-        `;
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('tf_lang', lang);
+      render();
+      const currSelect = document.getElementById('ai-curriculum');
+      if (currSelect) {
+        currSelect.value = defaultCurriculumForLang(lang);
       }
-      lucide.createIcons();
     }
 
     async function handleGenerateAI(e) {
       e.preventDefault();
-      const btn = document.getElementById('ai-submit-btn');
+      const btn = document.getElementById('btn-generate');
       const errEl = document.getElementById('ai-error');
       const outEl = document.getElementById('ai-output');
+
+      const moduleType = document.getElementById('ai-module')?.value || 'lesson_plan';
+      const curriculum = document.getElementById('ai-curriculum')?.value || defaultCurriculumForLang(currentLang);
+      const subject = document.getElementById('ai-subject')?.value?.trim() || '';
+      const grade = document.getElementById('ai-grade')?.value?.trim() || '';
+      const topic = document.getElementById('ai-topic')?.value?.trim() || '';
+
       errEl.textContent = '';
+      if (!topic) {
+        errEl.textContent = currentLang === 'id' ? 'Topik wajib diisi.' : 'Topic is required.';
+        return;
+      }
+
       btn.disabled = true;
-      btn.querySelector('span').textContent = i18n[currentLang].generating;
+      btn.textContent = currentLang === 'id' ? 'Memproses...' : 'Generating...';
 
       try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session?.access_token) throw new Error('Session expired. Please sign in again.');
-
-        const payload = {
-          module_type: document.getElementById('ai-module').value,
-          subject: document.getElementById('ai-subject').value.trim(),
-          grade: document.getElementById('ai-grade').value.trim(),
-          topic: document.getElementById('ai-topic').value.trim(),
-          language: currentLang,
-        };
+        const { data: { session } } = await sb.auth.getSession();
+        const token = session?.access_token;
+        if (!token) throw new Error('Session expired. Please sign in again.');
 
         const res = await fetch(`${SUPABASE_URL}/functions/v1/${EDGE_FUNCTION_SLUG}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`,
-            'apikey': SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${token}`,
+            apikey: SUPABASE_ANON_KEY,
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            module_type: moduleType,
+            curriculum,
+            subject,
+            grade,
+            topic,
+            language: currentLang,
+          }),
         });
 
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
-
-        outEl.textContent = json.output || '';
-        if (json.usage?.used !== undefined) {
-          currentQuotaUsed = json.usage.used;
-          updateQuotaBadge();
-        } else {
-          await loadQuota(currentSession.user.id);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
         }
+
+        lastGeneratedText = data.output || '';
+        outEl.textContent = lastGeneratedText || '-';
+        if (data.usage) currentUsage = data.usage;
+        await loadUserData();
+        renderQuotaBadge();
       } catch (err) {
-        errEl.textContent = err.message;
+        errEl.textContent = err.message || 'Terjadi kesalahan.';
       } finally {
         btn.disabled = false;
-        btn.querySelector('span').textContent = i18n[currentLang].generateBtn;
+        btn.textContent = `✦ ${t().generateBtn}`;
       }
     }
 
     function copyAIResult() {
       const text = document.getElementById('ai-output')?.textContent || '';
       if (!text || text === '-') return;
-      navigator.clipboard.writeText(text);
+      navigator.clipboard?.writeText(text);
     }
 
-    async function saveProfile(e) {
-      e.preventDefault();
-      const full_name = document.getElementById('pf-name').value.trim();
-      const school_name = document.getElementById('pf-school').value.trim();
-      const { error } = await supabaseClient.from('profiles').upsert({
-        id: currentSession.user.id, full_name, school_name, updated_at: new Date().toISOString()
-      });
-      document.getElementById('pf-msg').textContent = error ? error.message : i18n[currentLang].saved;
-      if (!error) { currentProfile = { full_name, school_name }; updateHeaderUser(); }
+    function exportAIPDF() {
+      const text = document.getElementById('ai-output')?.textContent || '';
+      if (!text || text === '-') return;
+      const win = window.open('', '_blank');
+      if (!win) return;
+      win.document.write(`
+        <html>
+          <head>
+            <title>TEACHERFLOW AI - Modul</title>
+            <style>
+              body { font-family: Arial, sans-serif; line-height: 1.6; padding: 32px; color: #101B36; }
+              pre { white-space: pre-wrap; font-family: Arial, sans-serif; font-size: 13px; }
+            </style>
+          </head>
+          <body><pre>${escapeHtml(text)}</pre></body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      win.print();
     }
 
-    lucide.createIcons();
-    setLanguage(currentLang);
-
-    if (supabaseClient) {
-      supabaseClient.auth.onAuthStateChange(async (_evt, session) => {
-        currentSession = session;
-        if (session) {
-          await loadProfile(session.user.id);
-          await loadQuota(session.user.id);
-          updateHeaderUser();
-          showView('workspace-view');
-          navigate('dashboard');
-        } else {
-          currentProfile = null;
-          currentQuotaUsed = 0;
-          updateQuotaBadge();
-          showView('landing-view');
-        }
-      });
-    } else {
-      showView('landing-view');
+    function exportAIWord() {
+      const text = document.getElementById('ai-output')?.textContent || '';
+      if (!text || text === '-') return;
+      const subject = document.getElementById('ai-subject')?.value?.trim() || 'Modul';
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'>
+          <head><meta charset='utf-8'><title>${escapeHtml(subject)}</title></head>
+          <body style="font-family:Arial,sans-serif;line-height:1.5;">
+            <pre style="white-space:pre-wrap;font-family:Arial,sans-serif;">${escapeHtml(text)}</pre>
+          </body>
+        </html>
+      `;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TEACHERFLOW-${subject.replace(/\s+/g, '-') || 'Modul'}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
+
+    function openHistoryItem(idx) {
+      const item = historyItems[idx];
+      if (!item) return;
+      lastGeneratedText = item.output_text || '';
+      currentPage = 'studio';
+      render();
+      const outEl = document.getElementById('ai-output');
+      if (outEl) outEl.textContent = lastGeneratedText || '-';
+    }
+
+    function renderQuotaBadge() {
+      const el = document.getElementById('quota-badge');
+      if (el) el.textContent = `${t().quota}: ${currentUsage.used}/${currentUsage.limit}`;
+    }
+
+    function render() {
+      const L = t();
+      const root = document.getElementById('app');
+
+      if (!currentSession) {
+        root.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+              <div class="flex items-center justify-between mb-4">
+                <span class="font-bold text-navy text-lg">${L.brand}</span>
+                <div class="flex gap-1">
+                  <button onclick="setLanguage('id')" class="px-2.5 py-1 rounded text-xs font-semibold ${currentLang === 'id' ? 'bg-primary text-white' : 'bg-slate-100'}">ID</button>
+                  <button onclick="setLanguage('en')" class="px-2.5 py-1 rounded text-xs font-semibold ${currentLang === 'en' ? 'bg-primary text-white' : 'bg-slate-100'}">EN</button>
+                </div>
+              </div>
+              <h1 class="text-xl font-bold text-navy">${L.loginTitle}</h1>
+              <p class="text-sm text-slate-500 mt-1 mb-5">${L.loginSub}</p>
+              <form onsubmit="handleLogin(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${L.email}</label>
+                  <input id="auth-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${L.password}</label>
+                  <input id="auth-password" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white font-semibold text-sm">${L.loginBtn}</button>
+                <button type="button" onclick="handleRegister()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy font-semibold text-sm">${L.registerBtn}</button>
+              </form>
+              <p id="auth-error" class="text-xs text-red-600 mt-3"></p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const defaultCurr = defaultCurriculumForLang(currentLang);
+
+      root.innerHTML = `
+        <div class="min-h-screen flex flex-col md:flex-row">
+          <aside class="w-full md:w-64 bg-navy text-white p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <span class="font-bold tracking-wide text-base">${L.brand}</span>
+                <div class="flex gap-1">
+                  <button onclick="setLanguage('id')" class="px-2 py-0.5 rounded text-xs font-semibold ${currentLang === 'id' ? 'bg-primary text-white' : 'bg-white/10'}">ID</button>
+                  <button onclick="setLanguage('en')" class="px-2 py-0.5 rounded text-xs font-semibold ${currentLang === 'en' ? 'bg-primary text-white' : 'bg-white/10'}">EN</button>
+                </div>
+              </div>
+              <nav class="space-y-1">
+                <button onclick="currentPage='studio';render();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium ${currentPage === 'studio' ? 'bg-primary text-white' : 'text-slate-300 hover:bg-white/10'}">${L.studio}</button>
+                <button onclick="currentPage='history';render();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium ${currentPage === 'history' ? 'bg-primary text-white' : 'text-slate-300 hover:bg-white/10'}">${L.history}</button>
+                <button onclick="currentPage='settings';render();" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium ${currentPage === 'settings' ? 'bg-primary text-white' : 'text-slate-300 hover:bg-white/10'}">${L.settings}</button>
+              </nav>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10 space-y-2">
+              <div class="text-xs text-slate-300 truncate">${escapeHtml(currentSession.user.email)}</div>
+              <button onclick="handleLogout()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">${L.logout}</button>
+            </div>
+          </aside>
+
+          <main class="flex-1 p-4 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <h1 class="text-xl font-bold text-navy">
+                ${currentPage === 'studio' ? L.studioTitle : currentPage === 'history' ? L.historyTitle : L.settingsTitle}
+              </h1>
+              <span id="quota-badge" class="px-3 py-1 rounded-full bg-blue-50 text-primary text-xs font-semibold">
+                ${L.quota}: ${currentUsage.used}/${currentUsage.limit}
+              </span>
+            </div>
+
+            ${currentPage === 'studio' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <form onsubmit="handleGenerateAI(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${L.moduleType}</label>
+                    <select id="ai-module" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                      <option value="lesson_plan">Lesson Plan / RPP / Modul Ajar</option>
+                      <option value="quiz">Quiz / Soal Evaluasi</option>
+                      <option value="worksheet">LKPD / Worksheet</option>
+                      <option value="rubric">Rubrik Penilaian / Rubric</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${L.curriculum}</label>
+                    <select id="ai-curriculum" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                      <option value="kurikulum_merdeka" ${defaultCurr === 'kurikulum_merdeka' ? 'selected' : ''}>Kurikulum Merdeka (ID)</option>
+                      <option value="international" ${defaultCurr === 'international' ? 'selected' : ''}>International / General</option>
+                      <option value="us_common_core">US Common Core / NGSS</option>
+                      <option value="uk_cambridge">UK / Cambridge</option>
+                      <option value="ib">IB Framework</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${L.subject}</label>
+                    <input id="ai-subject" type="text" placeholder="Fisika / Physics" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${L.grade}</label>
+                    <input id="ai-grade" type="text" placeholder="XI / Grade 11" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${L.topic}</label>
+                    <textarea id="ai-topic" rows="4" required placeholder="Vektor / Vectors" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                  </div>
+                  <button id="btn-generate" type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-blue-700 text-white font-semibold text-sm">
+                    ✦ ${L.generateBtn}
+                  </button>
+                  <p id="ai-error" class="text-xs text-red-600"></p>
+                </form>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+                  <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                    <h2 class="font-bold text-navy">${L.outputTitle}</h2>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="copyAIResult()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-navy">${L.copyBtn}</button>
+                      <button type="button" onclick="exportAIWord()" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-primary">${L.wordBtn}</button>
+                      <button type="button" onclick="exportAIPDF()" class="px-2.5 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-xs font-semibold text-white">${L.pdfBtn}</button>
+                    </div>
+                  </div>
+                  <pre id="ai-output" class="whitespace-pre-wrap font-sans text-sm text-slate-800 leading-relaxed flex-1">${escapeHtml(lastGeneratedText || '-')}</pre>
+                </div>
+              </div>
+            ` : currentPage === 'history' ? `
+              <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+                ${historyItems.length === 0 ? `
+                  <div class="p-6 text-sm text-slate-500">${L.noHistory}</div>
+                ` : historyItems.map((item, i) => `
+                  <button onclick="openHistoryItem(${i})" class="w-full text-left p-4 hover:bg-slate-50 flex items-center justify-between gap-4">
+                    <div>
+                      <div class="font-semibold text-sm text-navy">${escapeHtml(item.input_summary || item.module_type)}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${escapeHtml((item.language || '').toUpperCase())} • ${escapeHtml((item.created_at || '').slice(0, 10))}</div>
+                    </div>
+                    <span class="text-xs font-semibold text-primary">Buka</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 max-w-lg space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">${L.language}</label>
+                  <div class="flex gap-2">
+                    <button onclick="setLanguage('id')" class="px-4 py-2 rounded-xl text-sm font-semibold ${currentLang === 'id' ? 'bg-primary text-white' : 'bg-slate-100'}">Indonesia (ID)</button>
+                    <button onclick="setLanguage('en')" class="px-4 py-2 rounded-xl text-sm font-semibold ${currentLang === 'en' ? 'bg-primary text-white' : 'bg-slate-100'}">English (EN)</button>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-500">
+                  Plan: ${escapeHtml(currentProfile?.plan || 'free')}
+                </div>
+              </div>
+            `}
+          </main>
+        </div>
+      `;
+    }
+
+    init();
   </script>
 </body>
 </html>
