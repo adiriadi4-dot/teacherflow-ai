@@ -18,6 +18,66 @@
       },
     };
   </script>
+  <style>
+    @keyframes tfFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes tfPop {
+      0% { transform: scale(0.98); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .lkpd-theme {
+      background: linear-gradient(135deg, #eff6ff 0%, #fefce8 50%, #fdf2f8 100%);
+      border: 3px dashed #3b82f6;
+      border-radius: 20px;
+      padding: 20px;
+      animation: tfPop 0.35s ease-out;
+    }
+    .lkpd-theme h1,
+    .lkpd-theme h2 {
+      background: linear-gradient(90deg, #2563eb, #9333ea, #ec4899);
+      -webkit-background-clip: text;
+      color: transparent !important;
+      font-weight: 800;
+    }
+    .lkpd-theme h3 {
+      display: inline-block;
+      background: #fef08a;
+      color: #1e3a8a !important;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+    }
+    .lkpd-theme svg {
+      border: 3px solid #60a5fa !important;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
+      animation: tfFloat 3.5s ease-in-out infinite;
+      background: #ffffff;
+      padding: 6px;
+    }
+    .lkpd-theme table th {
+      background: linear-gradient(90deg, #2563eb, #7c3aed) !important;
+      color: #ffffff !important;
+    }
+    .lkpd-theme table tr:nth-child(even) td {
+      background: #f0f9ff;
+    }
+
+    @media print {
+      .lkpd-theme svg {
+        animation: none !important;
+        box-shadow: none !important;
+      }
+      .lkpd-theme h1,
+      .lkpd-theme h2 {
+        -webkit-background-clip: initial;
+        color: #1e3a8a !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
   <div id="app"></div>
@@ -593,6 +653,11 @@
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
         lastGeneratedText = applyIdentityToMarkdown(data.output || '');
+        if (moduleType === 'worksheet') {
+          outEl.classList.add('lkpd-theme');
+        } else {
+          outEl.classList.remove('lkpd-theme');
+        }
         outEl.innerHTML = lastGeneratedText ? markdownToHtml(lastGeneratedText) : '-';
         if (data.usage) currentUsage = data.usage;
         await loadUserData();
@@ -646,7 +711,14 @@
       currentPage = 'studio';
       render();
       const outEl = document.getElementById('ai-output');
-      if (outEl) outEl.innerHTML = lastGeneratedText ? markdownToHtml(lastGeneratedText) : '-';
+      if (outEl) {
+        if (item.module_type === 'worksheet') {
+          outEl.classList.add('lkpd-theme');
+        } else {
+          outEl.classList.remove('lkpd-theme');
+        }
+        outEl.innerHTML = lastGeneratedText ? markdownToHtml(lastGeneratedText) : '-';
+      }
     }
 
     function renderQuotaBadge() {
