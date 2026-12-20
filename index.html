@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TEACHERFLOW AI — Studio Mengajar</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -23,7 +23,7 @@
   <div id="app"></div>
 
   <script>
-    const SUPABASE_URL = 'https://cfgxpecnrolegqkuhrvr.supabase.co';
+    const SUPABASE_URL = '[https://cfgxpecnrolegqkuhrvr.supabase.co](https://cfgxpecnrolegqkuhrvr.supabase.co)';
     const SUPABASE_ANON_KEY = 'sb_publishable_vQVi59xYlzQQPAU-rNpnkg_PjF4Szeg';
     const EDGE_FUNCTION_SLUG = 'rapid-processor';
 
@@ -153,6 +153,20 @@
       return lang === 'id' ? 'kurikulum_merdeka' : 'international';
     }
 
+    function sanitizeSvg(rawSvg) {
+      const cleaned = String(rawSvg || '')
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/\son\w+\s*=\s*(['"])[\s\S]*?\1/gi, '')
+        .replace(/javascript:/gi, '');
+      if (!/<svg[\s\S]*<\/svg>/i.test(cleaned)) return '';
+      return cleaned
+        .replace(/<svg\b([^>]*)>/i, (_, attrs) => {
+          const hasViewBox = /viewBox=/i.test(attrs);
+          const vb = hasViewBox ? '' : ' viewBox="0 0 420 180"';
+          return `<svg${attrs}${vb} style="max-width:100%;width:100%;max-height:220px;height:auto;display:block;margin:8px auto;border:1px solid #cbd5e1;background:#ffffff;">`;
+        });
+    }
+
     function normalizeDelimiters(md) {
       return String(md || '')
         .replace(/\r\n/g, '\n')
@@ -163,7 +177,6 @@
     function formatMathReadable(expr) {
       let s = String(expr || '').trim();
 
-      // Hapus pembungkus perintah teks / ukuran / spasi LaTeX
       s = s
         .replace(/\\boxed\{([^}]+)\}/g, '[$1]')
         .replace(/\\text(?:rm|bf|it)?\s*\{([^}]+)\}/g, '$1')
@@ -173,7 +186,6 @@
         .replace(/\\,|\\;|\\:|\\!/g, ' ')
         .replace(/~/g, ' ');
 
-      // Operator & simbol umum
       const map = [
         [/\\cdot/g, '·'],
         [/\\times/g, '×'],
@@ -228,7 +240,6 @@
       ];
       for (const [re, rep] of map) s = s.replace(re, rep);
 
-      // Aksen vektor / topi / bar / dot (loop untuk kasus bersarang)
       let prev = '';
       while (prev !== s) {
         prev = s;
@@ -242,7 +253,6 @@
           .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1 / $2)');
       }
 
-      // Pangkat & subskrip
       s = s
         .replace(/\^_1|\^-1/g, '<sup>−1</sup>')
         .replace(/\^2/g, '²')
@@ -252,6 +262,7 @@
         .replace(/\^([A-Za-z0-9+-]+)/g, '<sup>$1</sup>')
         .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
         .replace(/_([A-Za-z0-9]+)/g, '<sub>$1</sub>')
+        .replace(/\\([A-Za-z]+)/g, '$1')
         .replace(/[{}]/g, '');
 
       return s;
@@ -278,7 +289,9 @@
       let inUl = false;
       let inOl = false;
       let inMathBlock = false;
+      let inSvgBlock = false;
       let mathBuffer = [];
+      let svgBuffer = [];
       let tableRows = [];
 
       const closeLists = () => {
@@ -291,6 +304,7 @@
         out = out.replace(/\\checkmark/g, '✓');
         out = out.replace(/\\hati/g, 'î').replace(/\\hatj/g, 'ĵ').replace(/\\hatk/g, 'k̂').replace(/\\tau/g, 'τ');
         out = out.replace(/\$([^$\n]+)\$/g, (_, m) => `<span style="font-family:'Times New Roman',Times,serif;font-style:italic;">${formatMathReadable(m)}</span>`);
+        out = out.replace(/\b([A-Za-z]+)_([A-Za-z0-9]+)\b/g, (_, base, sub) => `${base}<sub>${sub}</sub>`);
         out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
         return out;
@@ -298,8 +312,16 @@
 
       const flushMathBlock = () => {
         const expr = formatMathReadable(mathBuffer.join(' '));
-        html += `<div style="margin:10px 0 12px;padding:6px 12px;text-align:center;font-family:'Times New Roman',Times,serif;font-size:12pt;font-weight:600;color:#101B36;">${expr}</div>`;
+        html += `<div style="margin:10px 0 12px;padding:8px 12px;text-align:center;font-family:'Times New Roman',Times,serif;font-size:12pt;font-weight:600;color:#101B36;background:#f8fafc;border-left:3px solid #101B36;">${expr}</div>`;
         mathBuffer = [];
+      };
+
+      const flushSvgBlock = () => {
+        const safe = sanitizeSvg(svgBuffer.join('\n'));
+        if (safe) {
+          html += `<div style="margin:10px 0 14px;text-align:center;page-break-inside:avoid;break-inside:avoid;">${safe}</div>`;
+        }
+        svgBuffer = [];
       };
 
       const flushTable = () => {
@@ -339,6 +361,35 @@
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
+
+        if (/^```svg/i.test(line)) {
+          closeLists();
+          flushTable();
+          inSvgBlock = true;
+          svgBuffer = [];
+          continue;
+        }
+        if (inSvgBlock && /^```/.test(line)) {
+          flushSvgBlock();
+          inSvgBlock = false;
+          continue;
+        }
+        if (inSvgBlock) {
+          svgBuffer.push(rawLine);
+          continue;
+        }
+
+        if (/^<svg\b/i.test(line)) {
+          closeLists();
+          flushTable();
+          inSvgBlock = true;
+          svgBuffer = [rawLine];
+          if (/<\/svg>/i.test(line)) {
+            flushSvgBlock();
+            inSvgBlock = false;
+          }
+          continue;
+        }
 
         if (line === '$$') {
           closeLists();
@@ -400,6 +451,7 @@
         html += `<p style="margin:0 0 8px;text-align:justify;">${inlineFormat(line)}</p>`;
       }
 
+      if (inSvgBlock && svgBuffer.length) flushSvgBlock();
       if (inMathBlock && mathBuffer.length) flushMathBlock();
       flushTable();
       closeLists();
@@ -485,7 +537,7 @@
       return `
         <html xmlns:o='urn:schemas-microsoft-com:office:office'
               xmlns:w='urn:schemas-microsoft-com:office:word'
-              xmlns='http://www.w3.org/TR/REC-html40'>
+              xmlns='[http://www.w3.org/TR/REC-html40](http://www.w3.org/TR/REC-html40)'>
         <head>
           <meta charset='utf-8'>
           <title>${escapeHtml(titleText)}</title>
