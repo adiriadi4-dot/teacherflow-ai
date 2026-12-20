@@ -78,7 +78,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-primary text-xs font-semibold mb-6">
           <span class="w-2 h-2 rounded-full bg-tealaccent"></span>
-          <span data-i18n="stage2Badge">Stage 2 • Supabase Authentication</span>
+          <span data-i18n="stage3Badge">Stage 3 • AI Engine Connected</span>
         </div>
         <h1 class="text-4xl sm:text-6xl font-extrabold text-navy tracking-tight max-w-4xl mx-auto">
           <span data-i18n="heroTitleA">Less Admin.</span>
@@ -165,6 +165,12 @@
         <button onclick="navigate('dashboard')" data-page="dashboard" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> <span data-i18n="navDashboard">Dashboard</span>
         </button>
+        <button onclick="navigate('studio')" data-page="studio" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <i data-lucide="wand-2" class="w-4 h-4"></i> <span data-i18n="navStudio">AI Studio</span>
+        </button>
+        <button onclick="navigate('history')" data-page="history" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
+          <i data-lucide="history" class="w-4 h-4"></i> <span data-i18n="navHistory">History</span>
+        </button>
         <button onclick="navigate('settings')" data-page="settings" class="sidebar-link w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 hover:text-white">
           <i data-lucide="settings" class="w-4 h-4"></i> <span data-i18n="navSettings">Settings</span>
         </button>
@@ -186,6 +192,9 @@
           <h1 id="topbar-title" class="text-base sm:text-lg font-bold text-navy truncate">Dashboard</h1>
         </div>
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="quota-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-primary text-xs font-semibold border border-blue-200">
+            Quota: -/5
+          </span>
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-bold">
             <button id="lang-en-ws" onclick="setLanguage('en')" class="px-2 py-1 rounded-md bg-navy text-white">EN</button>
             <button id="lang-id-ws" onclick="setLanguage('id')" class="px-2 py-1 rounded-md text-slate-600">ID</button>
@@ -202,6 +211,8 @@
   <script>
     const SUPABASE_URL = 'https://cfgxpecnrolegqkuhrvr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_vQVi59xYlzQQPAU-rNpnkg_PjF4Szeg';
+    const EDGE_FUNCTION_SLUG = 'rapid-processor';
+    const FREE_DAILY_LIMIT = 5;
 
     const isSupabaseConfigured =
       SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.startsWith('TEMPEL_');
@@ -212,34 +223,46 @@
 
     const i18n = {
       en: {
-        signIn: 'Sign In', getStarted: 'Get Started', stage2Badge: 'Stage 2 • Supabase Authentication',
+        signIn: 'Sign In', getStarted: 'Get Started', stage3Badge: 'Stage 3 • AI Engine Connected',
         heroTitleA: 'Less Admin.', heroTitleB: 'More Teaching.',
         heroSubtitle: 'Your Complete AI Teaching Workspace. Plan lessons, create worksheets, build assessments, and manage teacher admin.',
         createAccount: 'Create Free Account', signInWorkspace: 'Sign In to Workspace',
         backLanding: 'Back to Landing', labelName: 'Full Name', labelEmail: 'Email Address',
         labelPassword: 'Password', linkRegister: 'Create account', linkLogin: 'Sign in',
-        linkRecovery: 'Forgot password?', navDashboard: 'Dashboard', navSettings: 'Settings',
-        signOut: 'Sign Out', authLoginTitle: 'Sign In', authLoginSub: 'Access your teaching workspace.',
+        linkRecovery: 'Forgot password?', navDashboard: 'Dashboard', navStudio: 'AI Studio',
+        navHistory: 'History', navSettings: 'Settings', signOut: 'Sign Out',
+        authLoginTitle: 'Sign In', authLoginSub: 'Access your teaching workspace.',
         authRegTitle: 'Create Teacher Account', authRegSub: 'Register to save your profile.',
         authRecTitle: 'Reset Password', authRecSub: 'We will send a reset link to your email.',
         btnLogin: 'Sign In', btnRegister: 'Create Account', btnRecovery: 'Send Reset Link',
-        welcome: 'Welcome back,', stage2Note: 'Authentication is active. AI Engine (Stage 3) is not connected yet.',
-        profileTitle: 'Teacher Profile', schoolLabel: 'School Name', saveProfile: 'Save Profile', saved: 'Saved!'
+        welcome: 'Welcome back,', openStudio: 'Open AI Studio',
+        studioTitle: 'AI Teaching Studio', moduleLabel: 'Module Type',
+        subjectLabel: 'Subject', gradeLabel: 'Grade Level', topicLabel: 'Topic / Learning Objective',
+        generateBtn: 'Generate with AI', generating: 'Generating...', copyBtn: 'Copy Result',
+        copied: 'Copied!', historyTitle: 'Generation History', noHistory: 'No generations yet.',
+        profileTitle: 'Teacher Profile', schoolLabel: 'School Name', saveProfile: 'Save Profile', saved: 'Saved!',
+        quotaPrefix: 'Daily Quota'
       },
       id: {
-        signIn: 'Masuk', getStarted: 'Mulai', stage2Badge: 'Tahap 2 • Autentikasi Supabase',
+        signIn: 'Masuk', getStarted: 'Mulai', stage3Badge: 'Tahap 3 • Mesin AI Terhubung',
         heroTitleA: 'Administrasi Ringkas.', heroTitleB: 'Mengajar Lebih Fokus.',
         heroSubtitle: 'Workspace AI lengkap untuk guru. Susun rencana belajar, LKPD, asesmen, dan administrasi.',
         createAccount: 'Buat Akun Gratis', signInWorkspace: 'Masuk ke Workspace',
         backLanding: 'Kembali ke Beranda', labelName: 'Nama Lengkap', labelEmail: 'Alamat Email',
         labelPassword: 'Kata Sandi', linkRegister: 'Buat akun', linkLogin: 'Masuk',
-        linkRecovery: 'Lupa kata sandi?', navDashboard: 'Beranda', navSettings: 'Pengaturan',
-        signOut: 'Keluar', authLoginTitle: 'Masuk', authLoginSub: 'Akses workspace mengajar Anda.',
+        linkRecovery: 'Lupa kata sandi?', navDashboard: 'Beranda', navStudio: 'Studio AI',
+        navHistory: 'Riwayat', navSettings: 'Pengaturan', signOut: 'Keluar',
+        authLoginTitle: 'Masuk', authLoginSub: 'Akses workspace mengajar Anda.',
         authRegTitle: 'Buat Akun Guru', authRegSub: 'Daftar untuk menyimpan profil Anda.',
         authRecTitle: 'Reset Kata Sandi', authRecSub: 'Tautan pemulihan akan dikirim ke email Anda.',
         btnLogin: 'Masuk', btnRegister: 'Buat Akun', btnRecovery: 'Kirim Tautan Reset',
-        welcome: 'Selamat datang kembali,', stage2Note: 'Autentikasi sudah aktif. Mesin AI (Tahap 3) belum terhubung.',
-        profileTitle: 'Profil Guru', schoolLabel: 'Nama Sekolah', saveProfile: 'Simpan Profil', saved: 'Tersimpan!'
+        welcome: 'Selamat datang kembali,', openStudio: 'Buka Studio AI',
+        studioTitle: 'Studio Mengajar AI', moduleLabel: 'Jenis Modul',
+        subjectLabel: 'Mata Pelajaran', gradeLabel: 'Jenjang / Kelas', topicLabel: 'Topik / Tujuan Pembelajaran',
+        generateBtn: 'Buat dengan AI', generating: 'Memproses...', copyBtn: 'Salin Hasil',
+        copied: 'Tersalin!', historyTitle: 'Riwayat Hasil AI', noHistory: 'Belum ada riwayat generasi.',
+        profileTitle: 'Profil Guru', schoolLabel: 'Nama Sekolah', saveProfile: 'Simpan Profil', saved: 'Tersimpan!',
+        quotaPrefix: 'Kuota Harian'
       }
     };
 
@@ -248,6 +271,7 @@
     let currentPage = 'dashboard';
     let currentSession = null;
     let currentProfile = null;
+    let currentQuotaUsed = 0;
 
     function setLanguage(lang) {
       currentLang = lang;
@@ -263,7 +287,14 @@
         if (i18n[lang][k]) el.textContent = i18n[lang][k];
       });
       switchAuthMode(authMode);
+      updateQuotaBadge();
       if (currentSession) navigate(currentPage);
+    }
+
+    function updateQuotaBadge() {
+      const badge = document.getElementById('quota-badge');
+      if (!badge) return;
+      badge.textContent = `${i18n[currentLang].quotaPrefix}: ${currentQuotaUsed}/${FREE_DAILY_LIMIT}`;
     }
 
     function showView(id) {
@@ -350,13 +381,26 @@
 
     async function handleLogout() {
       if (supabaseClient) await supabaseClient.auth.signOut();
-      currentSession = null; currentProfile = null;
+      currentSession = null; currentProfile = null; currentQuotaUsed = 0;
+      updateQuotaBadge();
       backToLanding();
     }
 
     async function loadProfile(userId) {
-      const { data } = await supabaseClient.from('profiles').select('full_name, school_name').eq('id', userId).single();
+      const { data } = await supabaseClient.from('profiles').select('full_name, school_name').eq('id', userId).maybeSingle();
       currentProfile = data || null;
+    }
+
+    async function loadQuota(userId) {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data } = await supabaseClient
+        .from('usage_logs')
+        .select('generations_count')
+        .eq('user_id', userId)
+        .eq('usage_date', today)
+        .maybeSingle();
+      currentQuotaUsed = data?.generations_count || 0;
+      updateQuotaBadge();
     }
 
     function updateHeaderUser() {
@@ -371,17 +415,97 @@
       document.getElementById('sidebar-overlay').classList.toggle('hidden');
     }
 
-    function navigate(page) {
+    async function navigate(page) {
       if (!currentSession) { openAuth('login'); return; }
       currentPage = page;
       const t = i18n[currentLang];
       document.querySelectorAll('.sidebar-link').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-      document.getElementById('topbar-title').textContent = page === 'settings' ? t.navSettings : t.navDashboard;
+
+      const titles = {
+        dashboard: t.navDashboard,
+        studio: t.navStudio,
+        history: t.navHistory,
+        settings: t.navSettings,
+      };
+      document.getElementById('topbar-title').textContent = titles[page] || t.navDashboard;
 
       const content = document.getElementById('workspace-content');
       const name = currentProfile?.full_name || currentSession.user.email;
 
-      if (page === 'settings') {
+      if (page === 'studio') {
+        content.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="handleGenerateAI(event)" class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 space-y-4 h-fit">
+              <h2 class="text-lg font-bold text-navy">${t.studioTitle}</h2>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.moduleLabel}</label>
+                <select id="ai-module" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="lesson_plan">Lesson Plan / RPP</option>
+                  <option value="worksheet">Worksheet / LKPD</option>
+                  <option value="assessment">Quiz & Assessment</option>
+                  <option value="rubric">Grading Rubric</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.subjectLabel}</label>
+                <input id="ai-subject" required placeholder="Seni Budaya / Physics" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.gradeLabel}</label>
+                <input id="ai-grade" required placeholder="Grade XI / SMA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">${t.topicLabel}</label>
+                <textarea id="ai-topic" rows="3" required placeholder="e.g. Seni Rupa Terapan & Motif Lokal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+              <button id="ai-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>${t.generateBtn}</span>
+              </button>
+              <p id="ai-error" class="text-xs text-red-600 font-medium"></p>
+            </form>
+
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 flex flex-col">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-navy text-sm">Output</h3>
+                <button type="button" onclick="copyAIResult()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-navy">
+                  ${t.copyBtn}
+                </button>
+              </div>
+              <pre id="ai-output" class="mt-4 whitespace-pre-wrap text-sm text-slate-700 font-sans leading-relaxed min-h-[280px]">-</pre>
+            </div>
+          </div>
+        `;
+      } else if (page === 'history') {
+        content.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500">Loading...</div>`;
+        const { data, error } = await supabaseClient
+          .from('ai_generations')
+          .select('id, module_type, language, input_summary, output_text, created_at')
+          .order('created_at', { ascending: false })
+          .limit(15);
+
+        if (error) {
+          content.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-red-200 text-sm text-red-600">${error.message}</div>`;
+        } else if (!data || data.length === 0) {
+          content.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-sm text-slate-500">${t.noHistory}</div>`;
+        } else {
+          content.innerHTML = `
+            <div class="space-y-4">
+              <h2 class="text-xl font-bold text-navy">${t.historyTitle}</h2>
+              ${data.map(item => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+                    <span class="font-bold text-primary uppercase">${item.module_type}</span>
+                    <span>${item.input_summary || ''}</span>
+                    <span>${new Date(item.created_at).toLocaleString()}</span>
+                  </div>
+                  <pre class="whitespace-pre-wrap text-sm text-slate-700 font-sans leading-relaxed">${item.output_text}</pre>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      } else if (page === 'settings') {
         content.innerHTML = `
           <div class="bg-white p-6 rounded-2xl border border-slate-200 max-w-xl">
             <h2 class="text-xl font-bold text-navy mb-4">${t.profileTitle}</h2>
@@ -405,14 +529,73 @@
         `;
       } else {
         content.innerHTML = `
-          <div class="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">${t.stage2Note}</div>
-          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8">
-            <h2 class="text-2xl font-extrabold">${t.welcome} ${name}</h2>
-            <p class="text-slate-300 mt-1">${t.stage2Note}</p>
+          <div class="bg-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold">${t.welcome} ${name}</h2>
+              <p class="text-slate-300 mt-1 text-sm">${i18n[currentLang].quotaPrefix}: ${currentQuotaUsed}/${FREE_DAILY_LIMIT}</p>
+            </div>
+            <button onclick="navigate('studio')" class="px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold shrink-0">
+              ${t.openStudio}
+            </button>
           </div>
         `;
       }
       lucide.createIcons();
+    }
+
+    async function handleGenerateAI(e) {
+      e.preventDefault();
+      const btn = document.getElementById('ai-submit-btn');
+      const errEl = document.getElementById('ai-error');
+      const outEl = document.getElementById('ai-output');
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.querySelector('span').textContent = i18n[currentLang].generating;
+
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session?.access_token) throw new Error('Session expired. Please sign in again.');
+
+        const payload = {
+          module_type: document.getElementById('ai-module').value,
+          subject: document.getElementById('ai-subject').value.trim(),
+          grade: document.getElementById('ai-grade').value.trim(),
+          topic: document.getElementById('ai-topic').value.trim(),
+          language: currentLang,
+        };
+
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/${EDGE_FUNCTION_SLUG}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+            'apikey': SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
+
+        outEl.textContent = json.output || '';
+        if (json.usage?.used !== undefined) {
+          currentQuotaUsed = json.usage.used;
+          updateQuotaBadge();
+        } else {
+          await loadQuota(currentSession.user.id);
+        }
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('span').textContent = i18n[currentLang].generateBtn;
+      }
+    }
+
+    function copyAIResult() {
+      const text = document.getElementById('ai-output')?.textContent || '';
+      if (!text || text === '-') return;
+      navigator.clipboard.writeText(text);
     }
 
     async function saveProfile(e) {
@@ -434,11 +617,14 @@
         currentSession = session;
         if (session) {
           await loadProfile(session.user.id);
+          await loadQuota(session.user.id);
           updateHeaderUser();
           showView('workspace-view');
           navigate('dashboard');
         } else {
           currentProfile = null;
+          currentQuotaUsed = 0;
+          updateQuotaBadge();
           showView('landing-view');
         }
       });
